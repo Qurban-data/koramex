@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-title" content="Koramex">
+<meta name="format-detection" content="telephone=no">
+<title>Koramex — Ağıllı Dayanacaq Sistemi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232F5BEA'/%3E%3Cstop offset='1' stop-color='%235B8CFF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cg stroke='%23fff' stroke-linecap='round' fill='none'%3E%3Cpath d='M10 7.5v17' stroke-width='3.2'/%3E%3Cpath d='M21.5 7.5L13 16l5 5' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cpath d='M20 23l1.6 1.6' stroke-width='2.4'/%3E%3C/g%3E%3Ccircle cx='24.6' cy='26.4' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+:root{
+  --bg:#EEF2F7; --bg-hi:#F6F8FB; --surface:#FFFFFF; --border:#E2E8F0; --border-strong:#CBD5E1;
+  --text:#0F172A; --text-2:#475569; --text-3:#64748B;
+  --asphalt:#2B3242; --brand:#2F5BEA; --brand-2:#5B8CFF; --brand-tint:#E8EEFD; --brand-hover:#244BD0; --brand-active:#1D3FB5;
+  --ok:#0EA5A4; --ok-text:#0F766E; --ok-tint:#E6F6F6;
+  --route:#F59E0B; --route-text:#78350F; --route-tint:#FEF3E2;
+  --occ:#E5484D; --occ-text:#B42318; --occ-tint:#FDECEC;
+  --idle:#94A3B8; --hover:#F1F5F9;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);
+  --shadow-lg:0 4px 10px rgba(15,23,42,.08),0 16px 40px rgba(15,23,42,.14);
+  --r:14px; --gap:16px; --hdr:64px;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background:var(--bg) radial-gradient(1400px 520px at 50% -120px,var(--bg-hi) 0%,rgba(246,248,251,0) 100%) no-repeat}
+button{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bay,#gateHit{-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{width:96%;max-width:1400px;margin:0 auto}
+@supports (padding:max(0px)){.wrap{width:auto;max-width:1400px;margin:0 auto;padding-left:max(2vw,env(safe-area-inset-left));padding-right:max(2vw,env(safe-area-inset-right))}}
+@media (min-width:1460px){.wrap{padding-left:0;padding-right:0}}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip{width:30px;height:30px;border-radius:9px;background:var(--brand-tint);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.chip .ico{width:16px;height:16px}
+
+/* ---------- Header ---------- */
+.hdr{position:sticky;top:0;z-index:1000;height:var(--hdr);background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.hdr{padding-top:env(safe-area-inset-top);height:calc(var(--hdr) + env(safe-area-inset-top))}
+.hdr .wrap{height:var(--hdr);display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);flex:none}
+.brand b{font-size:20px;font-weight:700;letter-spacing:-.02em;color:#0F172A}
+.tagline{font-size:13px;color:var(--text-2);padding-left:14px;border-left:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:10px;position:relative}
+.icon-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;font-size:15px;color:var(--text)}
+.icon-btn:hover{background:var(--hover)}
+.icon-btn[aria-expanded="true"]{border-color:var(--brand);color:var(--brand);background:var(--brand-tint)}
+.seg{display:inline-flex;background:var(--hover);border:1px solid var(--border);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;color:var(--text-2);cursor:pointer;min-width:34px}
+.seg button:hover{color:var(--text);background:#E9EEF5}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(15,23,42,.12),0 0 0 1px var(--border-strong)}
+.help{position:absolute;right:0;top:calc(100% + 10px);width:290px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:14px 16px;z-index:1200}
+.help h3{margin:0 0 8px;font-size:14px;font-weight:600}
+.help ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.help li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2)}
+.help li span:first-child{display:inline-flex;gap:4px;min-width:74px}
+kbd{font:600 12px/1 var(--mono);color:var(--text);background:var(--hover);border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:5px;padding:3px 6px;min-width:22px;text-align:center}
+
+/* ---------- Main ---------- */
+.app{padding-top:var(--gap);padding-bottom:var(--gap);display:flex;flex-direction:column;gap:var(--gap)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.card-h .hl{display:flex;align-items:center;gap:10px;min-width:0}
+.card-h h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.01em}
+
+/* KPI row */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.kpi{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:128px}
+.kpi-h{display:flex;align-items:center;gap:10px;min-width:0}
+.kpi-h .lbl{font-size:13px;font-weight:500;color:var(--text-2);line-height:1.25}
+.kpi-h .lbl small{display:block;font-size:12px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.big{font:700 32px/1 var(--sans);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)}
+.big small{font-size:20px;color:var(--text-2);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.pill .ico{width:14px;height:14px}
+.pill.ok{background:var(--ok-tint);color:var(--ok-text);border-color:#BDE7E6}.pill.ok .ico{color:var(--ok)}
+.pill.low{background:var(--route-tint);color:var(--route-text);border-color:#FBD9A0}
+.pill.full{background:var(--occ-tint);color:var(--occ-text);border-color:#F7C3C5}.pill.full .ico{color:var(--occ)}
+.pill.neutral{background:var(--hover);color:var(--text-2);border-color:var(--border)}
+.occ-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.spark{width:110px;height:34px;flex:none;overflow:visible}
+.spark-l{font-size:12px;color:var(--text-2);text-align:right}
+.prog{height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);border-radius:4px;transition:width .45s ease,background-color .3s}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.trio div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 10px;border-left:1px solid var(--border)}
+.trio div:first-child{padding-left:0;border-left:0}
+.trio b{font:700 24px/1.1 var(--sans);font-variant-numeric:tabular-nums}
+.trio span{font-size:12px;color:var(--text-2)}
+.tel{display:grid;gap:7px}
+.tel div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tel span{font-size:13px;color:var(--text-2);display:inline-flex;align-items:center;gap:8px;min-width:0}
+.tel b{font:600 13px/1.2 var(--mono);color:var(--text);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--idle);flex:none}
+.dot.ok{background:var(--ok)}.dot.route{background:var(--route)}.dot.occ{background:var(--occ)}
+
+/* Row 2 */
+.main{display:grid;grid-template-columns:minmax(0,min(62%,max(560px,calc((100vh - 372px) * 1.6)))) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+.sim{display:flex;flex-direction:column;overflow:hidden}
+.sim-h .ttl{min-width:0}
+.sim-h .ttl p{margin:2px 0 0;font-size:12px;color:var(--text-2)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;flex:none}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);font-weight:500}
+.legend .ok{color:var(--ok)}.legend .route{color:var(--route)}.legend .occ{color:var(--occ)}
+.lot-area{position:relative;background:var(--asphalt);overflow:hidden;aspect-ratio:960/600;width:100%}
+#lot{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none}
+#lot.xfade{animation:xfade .38s ease-out}
+@keyframes xfade{from{opacity:.15}to{opacity:1}}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border)}
+.controls .grow{flex:1}
+.spd{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:var(--hover);border-color:#94A3B8}
+.btn:active{background:var(--border);transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;background:var(--surface);border-color:var(--border-strong);transform:none}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(47,91,234,.3)}
+.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
+.btn.primary:active{background:var(--brand-active)}
+.btn.brand-o{color:var(--brand-active);border-color:var(--brand);background:var(--surface)}
+.btn.brand-o:hover{background:var(--brand-tint)}
+.btn[aria-pressed="true"]{background:var(--brand-tint);border-color:var(--brand);color:var(--brand-active)}
+.btn .ico{width:15px;height:15px}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
+.side{position:relative;min-height:0}
+.side-in{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap)}
+
+/* scene */
+.bay{cursor:pointer;outline:none}
+.bay .bay-hit{fill:transparent;stroke:transparent;stroke-width:3}
+.bay.free:hover .bay-hit{stroke:rgba(226,232,240,.75);stroke-dasharray:8 6}
+.bay:focus-visible .bay-hit{stroke:var(--brand);stroke-width:4;stroke-dasharray:none}
+.bay .ghost{opacity:0;transition:opacity .2s;pointer-events:none}
+.bay.free:hover .ghost,.bay.free:focus-visible .ghost{opacity:.4}
+.bay.locked{cursor:progress}
+.tint{transition:opacity .3s}
+#cars,#sensorCone,#barrier,#exitBarrier,.deco{pointer-events:none}
+#sensorCone{opacity:0;transition:opacity .25s}
+#sensorCone.on{opacity:1}
+#exitBeam.cut{stroke:#FF5A5F;stroke-dasharray:none;stroke-width:3}
+#exitArm{transform-box:view-box;transform-origin:864px 478px;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+#exitArm.open{transform:rotate(-90deg)}
+#gateHit{cursor:pointer;outline:none}
+#gateHit:hover rect{stroke:rgba(226,232,240,.8);stroke-dasharray:6 4}
+#gateHit:focus-visible rect{stroke:var(--brand);stroke-width:3}
+.blink{animation:blink 1.1s steps(1) infinite}
+.blink.fast{animation-duration:.45s}
+@keyframes blink{50%{opacity:.25}}
+.car .beam{opacity:0;transition:opacity .3s}
+.car.moving .beam{opacity:.28}
+.car .hlg{opacity:0;transition:opacity .3s}
+.car.moving .hlg{opacity:.9}
+.car .brk{opacity:0;transition:opacity .15s}
+.car.brake .brk{opacity:1}
+.night-ov{opacity:0;transition:opacity .6s}
+.lamp-glow{opacity:0;transition:opacity .6s}
+#lot.night .night-ov{opacity:.55}
+#lot.night .lamp-glow{opacity:1}
+#lot.night .car use{filter:brightness(.72)}
+#lot.night .car.moving .beam{opacity:.7}
+#lot.night .lamp-head{fill:#FFF3C4}
+
+/* lot overlays */
+.pop{position:absolute;z-index:20;width:232px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:12px 14px;font-size:13px}
+.pop-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pop-h b{font-size:15px}
+.pop-x{border:0;background:none;width:28px;height:28px;border-radius:7px;cursor:pointer;color:var(--text-2);display:inline-flex;align-items:center;justify-content:center}
+.pop-x:hover{background:var(--hover);color:var(--text)}
+.pop dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}
+.pop dt{color:var(--text-2)}
+.pop dd{margin:0;text-align:right;font:600 13px/1.4 var(--mono)}
+.pop .btn{width:100%}
+.plate{display:inline-block;font:600 12px/1 var(--mono);padding:3px 6px;border:1.5px solid var(--text);border-radius:4px;background:#fff;letter-spacing:.03em}
+.sugg{position:absolute;z-index:15;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid #FBD9A0;border-radius:12px;box-shadow:var(--shadow-lg);padding:10px 12px;font-size:13px;color:var(--text)}
+.sugg .si{width:30px;height:30px;border-radius:9px;background:var(--route-tint);color:var(--route-text);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sugg p{margin:0;flex:1;min-width:0}
+.sugg.in{animation:slideIn .3s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* tooltip (pins, bays) */
+.tip{position:fixed;z-index:1500;pointer-events:none;background:#0F172A;color:#F8FAFC;border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.45;box-shadow:var(--shadow-lg);max-width:240px}
+.tip b{font-size:13px;display:block;margin-bottom:2px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r span:first-child{color:#CBD5E1}
+.tip .m{font-family:var(--mono)}
+
+/* toasts */
+.toasts{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:1600;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:10px;min-width:220px;max-width:340px;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--brand);border-radius:10px;box-shadow:var(--shadow-lg);padding:10px 12px;font-size:13px;font-weight:500;color:var(--text);animation:toastIn .25s ease-out}
+.toast .ico{width:16px;height:16px}
+.toast.ok{border-left-color:var(--ok)}.toast.ok .ico{color:var(--ok)}
+.toast.route{border-left-color:var(--route)}.toast.route .ico{color:var(--route-text)}
+.toast.occ{border-left-color:var(--occ)}.toast.occ .ico{color:var(--occ)}
+.toast.info .ico{color:var(--brand)}
+.toast.out{opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* map */
+.map-card{flex:60 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.map-box{position:relative;flex:1;min-height:150px;background:#F1F5F9;overflow:hidden}
+#map{position:absolute;inset:0;z-index:0;background:#F1F5F9}
+#schem{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block}
+.pins{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pins>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.schem-badge{position:absolute;left:10px;top:10px;z-index:3;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:600;color:var(--text-2);box-shadow:0 1px 3px rgba(15,23,42,.08);display:inline-flex;align-items:center;gap:6px}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px 0 8px;border-radius:14px;background:var(--surface);border:2px solid var(--idle);color:var(--text);font:600 12px/1 var(--mono);box-shadow:0 2px 8px rgba(15,23,42,.18);white-space:nowrap;cursor:pointer;transform-origin:center;will-change:transform}
+.pin .ico{width:14px;height:14px}
+.pin.ok{border-color:var(--ok)}.pin.ok .ico{color:var(--ok)}
+.pin.low{border-color:var(--route)}.pin.low .ico{color:var(--route-text)}
+.pin.full{border-color:var(--occ)}.pin.full .ico{color:var(--occ)}
+.pin.act{height:32px;padding:0 12px 0 9px;font-size:13px;box-shadow:0 0 0 3px var(--brand),0 0 0 6px rgba(47,91,234,.18),0 4px 12px rgba(15,23,42,.25);z-index:5}
+.pin.act::after{content:"";position:absolute;inset:-4px;border-radius:20px;border:2px solid var(--brand);animation:pulse 1.8s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.pin .tail{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--surface)}
+.pin.off .tail{display:none}
+.leaflet-container{font-family:var(--sans);background:#F1F5F9}
+.leaflet-bar{border:1px solid var(--border)!important;border-radius:10px!important;box-shadow:0 1px 3px rgba(15,23,42,.08)!important;overflow:hidden}
+.leaflet-bar a{width:32px!important;height:32px!important;line-height:30px!important;color:var(--text)!important;background:#fff!important;border-bottom:1px solid var(--border)!important;font-weight:500}
+.leaflet-bar a:last-child{border-bottom:0!important}
+.leaflet-bar a:hover{background:var(--hover)!important}
+.leaflet-control-attribution{font-size:12px!important;color:var(--text-2)!important}
+.leaflet-control-attribution a{color:var(--brand-active)!important}
+.hubs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-top:1px solid var(--border)}
+.hub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;min-height:40px;transition:background .15s,border-color .15s}
+.hub:hover{background:var(--hover);border-color:var(--border-strong)}
+.hub[aria-pressed="true"]{background:var(--brand-tint);border-color:var(--brand)}
+.hub .hn{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.hub .hf{display:inline-flex;align-items:center;gap:4px;font:600 12px/1 var(--mono);color:var(--text);flex:none}
+.hub .hf .ico{width:14px;height:14px}
+.s-ok{color:var(--ok)}.s-low{color:var(--route-text)}.s-full{color:var(--occ)}
+
+/* activity log */
+.log-card{flex:40 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.log-card .card-h{padding:10px 16px;flex-wrap:wrap}
+.log-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tgl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer}
+.tgl input{accent-color:var(--brand);margin:0;width:14px;height:14px}
+#log{flex:1;min-height:0;overflow:auto;margin:0;padding:8px 16px;font:400 12px/1.65 var(--sans);color:var(--text);white-space:pre-wrap;word-break:break-word;background:var(--surface)}
+#log .ln{display:block;padding:1px 0;border-bottom:1px solid #F1F5F9}
+#log .ts{font-family:var(--mono);color:var(--text-2)}
+#log .hb{font-family:var(--mono);font-weight:600;color:var(--text-2)}
+#log .tg{font-family:var(--mono);font-weight:600;color:var(--text)}
+
+/* footer */
+.ftr{border-top:1px solid var(--border);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+.ftr .wrap{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--text-2)}
+.ftr .fb{display:inline-flex;align-items:center;gap:8px}
+.link{background:none;border:0;padding:4px 0;color:var(--brand-active);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--brand-hover)}
+
+/* modal */
+dialog.modal{width:min(1180px,94vw);max-height:90vh;padding:0;border:1px solid var(--border);border-radius:14px;box-shadow:0 20px 50px rgba(15,23,42,.25);color:var(--text);background:var(--surface)}
+dialog.modal::backdrop{background:rgba(15,23,42,.45)}
+.modal-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:2}
+.modal-h h2{margin:0;font-size:20px;font-weight:600}
+.modal-b{padding:20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.modal-b h3{margin:0 0 10px;font-size:16px;font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+.pin-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.pin-tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--text-2);padding:9px 12px;border-bottom:1px solid var(--border);background:var(--hover)}
+.pin-tbl td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+.pin-tbl tr:last-child td{border-bottom:0}
+.pin-tbl td.c{font-weight:600}
+.pin-tbl td.c small{display:block;font-weight:400;color:var(--text-2);font-size:12px}
+.pin-tbl td.p,.pin-tbl td.q{font-family:var(--mono);font-size:12px}
+.pin-tbl td.q{text-align:center}
+.note{margin:12px 0 0;font-size:13px;color:var(--text-2)}
+.libs{margin:10px 0 0;font-size:13px;color:var(--text-2)}
+.libs code{font-family:var(--mono);font-size:12px;background:var(--hover);border:1px solid var(--border);border-radius:4px;padding:0 5px;color:var(--text)}
+.editor{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.code-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--hover);flex-wrap:wrap}
+.code-h .file{font:600 13px/1 var(--mono)}
+.code-h .meta{font-size:12px;color:var(--text-2)}
+.code-h .tools{margin-left:auto;display:flex;gap:8px}
+.code-h .btn{height:32px;font-size:13px}
+.code-body{max-height:62vh;overflow:auto;background:var(--surface)}
+.code-body pre{margin:0;padding:10px 0;font:400 12.5px/1.65 var(--mono);color:var(--text);counter-reset:ln}
+.code-body .cl{display:block;padding-right:16px;white-space:pre}
+.code-body .cl::before{counter-increment:ln;content:counter(ln);display:inline-block;width:44px;padding-right:12px;margin-right:12px;text-align:right;color:var(--text-2);border-right:1px solid var(--border);user-select:none;-webkit-user-select:none}
+.tk-c{color:#475569;font-style:italic}.tk-s{color:#0F766E}.tk-p{color:#92400E}.tk-k{color:#1D3FB5;font-weight:600}.tk-n{color:#B42318}.tk-f{color:#0F172A;font-weight:600}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1280px){ .legend{display:none} .big{font-size:28px} .spark{width:90px} }
+@media (max-width:1100px){ .tagline{display:none} }
+@media (max-width:959px){
+  :root{--gap:12px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .main{grid-template-columns:1fr}
+  .side{position:static}
+  .side-in{position:static;display:contents}
+  .map-card{flex:none}
+  .map-box{flex:none;height:300px}
+  .log-card{flex:none}
+  #log{flex:none;height:260px}
+  .legend{display:flex}
+  .modal-b{grid-template-columns:1fr}
+  .ftr .wrap{padding-top:12px;padding-bottom:12px;flex-direction:column;align-items:flex-start;gap:6px}
+}
+@media (max-width:600px){
+  .hdr .wrap{gap:8px}
+  .brand b{font-size:18px}
+  .seg button{padding:5px 8px;min-width:30px}
+  .kpi{min-height:0;padding:12px}
+  .big{font-size:26px}
+  .trio b{font-size:20px}
+  .trio div{padding:0 6px}
+  .sim-h .legend{display:none}
+  .controls{padding:10px 12px}
+  .controls .btn{flex:1 1 calc(50% - 8px)}
+  .controls .grow{display:none}
+  .spd{flex:1 1 100%;justify-content:space-between}
+  .pin-tbl{min-width:560px}
+  .modal-b{padding:14px}
+  .code-h .tools{margin-left:0;width:100%}
+  .code-h .tools .btn{flex:1}
+  .toasts{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));align-items:stretch}
+  .pop{position:fixed;z-index:1550;left:max(12px,env(safe-area-inset-left))!important;right:max(12px,env(safe-area-inset-right));top:auto!important;bottom:max(12px,env(safe-area-inset-bottom));width:auto;padding:14px 16px}
+  .sugg{bottom:8px;padding:8px 10px;font-size:12px;gap:8px}
+  .sugg .si{width:26px;height:26px}
+  .toast{max-width:none}
+  .help{position:fixed;left:12px;right:12px;top:calc(var(--hdr) + 8px);width:auto}
+}
+@media (max-width:420px){
+  .kpis{grid-template-columns:1fr}
+  .hubs{grid-template-columns:1fr}
+  .spark{width:110px}
+}
+@media (pointer:coarse){
+  .btn{height:44px}
+  .btn.sm{height:38px}
+  .seg button{min-height:36px;min-width:40px}
+  .icon-btn{width:40px;height:40px}
+  .hub{min-height:48px}
+  .pin{height:32px}
+  .pin.act{height:36px}
+  .pop-x{width:40px;height:40px}
+  .tgl input{width:20px;height:20px}
+  .leaflet-bar a{width:40px!important;height:40px!important;line-height:38px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Koramex">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="kgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F5BEA"/><stop offset="1" stop-color="#5B8CFF"/></linearGradient></defs>
+        <rect width="32" height="32" rx="9" fill="url(#kgA)"/>
+        <g stroke="#fff" stroke-linecap="round" fill="none">
+          <path d="M10 7.5v17" stroke-width="3.2"/>
+          <path d="M21.5 7.5L13 16l5 5" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M20 23l1.6 1.6" stroke-width="2.4"/>
+        </g>
+        <circle cx="24.6" cy="26.4" r="2.4" fill="#fff"/>
+      </svg>
+      <b>Koramex</b>
+    </a>
+    <span class="tagline" data-i18n="tagline">Yasamal · Ağıllı dayanacaq şəbəkəsi</span>
+    <div class="hdr-r">
+      <button class="icon-btn" id="btnHelp" type="button" aria-expanded="false" aria-controls="helpPop">?</button>
+      <div class="seg lang" role="group" aria-label="Language">
+        <button type="button" data-lang="az" aria-pressed="true">AZ</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+      <div class="help" id="helpPop" role="dialog" aria-labelledby="helpTitle" hidden>
+        <h3 id="helpTitle" data-i18n="help.title">Klaviatura qısayolları</h3>
+        <ul>
+          <li><span><kbd>E</kbd></span><span data-i18n="help.e"></span></li>
+          <li><span><kbd>X</kbd></span><span data-i18n="help.x"></span></li>
+          <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span data-i18n="help.spd"></span></li>
+          <li><span><kbd>D</kbd></span><span data-i18n="help.d"></span></li>
+          <li><span><kbd>N</kbd></span><span data-i18n="help.n"></span></li>
+          <li><span><kbd>?</kbd></span><span data-i18n="help.q"></span></li>
+          <li><span><kbd>Esc</kbd></span><span data-i18n="help.esc"></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="app wrap">
+  <section class="kpis" aria-label="KPI">
+    <div class="card kpi">
+      <div class="kpi-h"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M6.5 11V5h2.2a1.8 1.8 0 0 1 0 3.6H6.5"/></svg></span><span class="lbl"><span data-i18n="k.hub">Aktiv dayanacaq</span><small id="kHub">—</small></span></div>
+      <div class="row" aria-live="polite"><span class="big" id="kFreeWrap"><span id="kFree">0</span><small> / 6</small></span><span class="pill ok" id="kPill"></span></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 13.5h11"/><path d="M4.5 11V8M8 11V4.5M11.5 11V6.5"/></svg></span><span class="lbl" data-i18n="k.occ">Doluluq</span></div>
+      <div class="occ-row">
+        <span class="big"><span id="kOcc">0</span><small>%</small></span>
+        <div><svg class="spark" id="spark" viewBox="0 0 110 34" preserveAspectRatio="none" role="img" aria-label="sparkline"></svg><div class="spark-l" data-i18n="k.spark">Son 20 hadisə</div></div>
+      </div>
+      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="kOccPb" aria-labelledby="kOcc"><i id="kOccBar"></i></div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h9M9 3l2.5 2.5L9 8"/><path d="M13.5 10.5h-9M7 8l-2.5 2.5L7 13"/></svg></span><span class="lbl" data-i18n="k.trf">Trafik</span></div>
+      <div class="trio">
+        <div><b id="kIn">0</b><span data-i18n="stat.in">Daxil olub</span></div>
+        <div><b id="kOut">0</b><span data-i18n="stat.out">Çıxıb</span></div>
+        <div><b id="kQ">0</b><span data-i18n="ro.queue">Növbə</span></div>
+      </div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-h"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2"/><path d="M6 1.5v1.5M10 1.5v1.5M6 13v1.5M10 13v1.5M1.5 6h1.5M1.5 10h1.5M13 6h1.5M13 10h1.5"/></svg></span><span class="lbl" data-i18n="k.tel">Aparat telemetriyası</span></div>
+      <div class="tel">
+        <div><span><i class="dot" id="dDist"></i><span data-i18n="tel.sensor">Sensor (HC-SR04)</span></span><b id="roDist">—</b></div>
+        <div><span><i class="dot" id="dServo"></i><span data-i18n="tel.servo">Servo (SG90)</span></span><b id="roServo">0°</b></div>
+        <div><span><i class="dot" id="dGate"></i><span data-i18n="ro.gate">Bariyer</span></span><b id="roGate">—</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="main">
+    <div class="card sim">
+      <div class="card-h sim-h">
+        <div class="hl"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 11.5V8.4L4.2 4.5h7.6l1.7 3.9v3.1z"/><path d="M2.5 8.5h11"/><circle cx="5.2" cy="11.5" r="1.3"/><circle cx="10.8" cy="11.5" r="1.3"/></svg></span>
+          <div class="ttl"><h2 id="simTitle">—</h2><p data-i18n="sim.hint"></p></div></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="lot-area" id="lotArea">
+        <svg id="lot" viewBox="0 0 960 600" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="lotTitle">
+          <title id="lotTitle">Parking lot</title>
+          <defs>
+            <filter id="noiseF" x="0" y="0" width="1" height="1">
+              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch" seed="7" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .9 0 0 0 -.36" result="lite"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.9 0 0 0 .3" result="dark"/>
+              <feMerge><feMergeNode in="dark"/><feMergeNode in="lite"/></feMerge>
+            </filter>
+            <pattern id="asphaltTex" width="240" height="240" patternUnits="userSpaceOnUse">
+              <rect width="240" height="240" fill="#2B3242"/>
+              <rect width="240" height="240" fill="#fff" filter="url(#noiseF)" opacity=".55"/>
+            </pattern>
+            <linearGradient id="grassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86C58F"/><stop offset="1" stop-color="#6BAF77"/></linearGradient>
+            <radialGradient id="tealGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#0EA5A4" stop-opacity=".30"/><stop offset=".7" stop-color="#0EA5A4" stop-opacity=".08"/><stop offset="1" stop-color="#0EA5A4" stop-opacity="0"/></radialGradient>
+            <radialGradient id="lampG"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".42"/><stop offset=".55" stop-color="#FFE7A3" stop-opacity=".12"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></radialGradient>
+            <linearGradient id="beamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF4C7" stop-opacity=".9"/><stop offset="1" stop-color="#FFF4C7" stop-opacity="0"/></linearGradient>
+            <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></linearGradient>
+            <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+            <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+            <pattern id="armStripe" width="20" height="10" patternUnits="userSpaceOnUse">
+              <rect width="20" height="10" fill="#FFFFFF"/><rect width="10" height="10" fill="#E5484D"/>
+            </pattern>
+            <g id="tree">
+              <ellipse cx="4" cy="5" rx="17" ry="15" fill="#0F172A" opacity=".18"/>
+              <circle r="16" fill="#3F7F52"/>
+              <circle cx="-4" cy="-3" r="10" fill="#5A9E68"/>
+              <circle cx="-6" cy="-6" r="4.5" fill="#7DBA86"/>
+            </g>
+            <g id="shrub"><circle r="9" fill="#4F9460"/><circle cx="-2.5" cy="-2.5" r="4.5" fill="#79B884"/></g>
+            <g id="arrowR"><path d="M-22 -4 h26 v-8 l18 12 -18 12 v-8 h-26z"/></g>
+            <g id="cars-defs"></g>
+          </defs>
+
+          <!-- ===== ground layer ===== -->
+          <g id="ground" class="deco">
+            <rect width="960" height="600" fill="url(#asphaltTex)"/>
+            <!-- top sidewalk + curb -->
+            <rect width="960" height="48" fill="#E2E8F0"/>
+            <g stroke="#D3DAE4" stroke-width="1"><path d="M0 24h960"/></g>
+            <g id="paving" stroke="#D3DAE4" stroke-width="1"></g>
+            <rect y="48" width="960" height="6" fill="#CBD5E1"/>
+            <!-- side landscaping -->
+            <rect x="0" y="54" width="158" height="250" fill="#CBD5E1"/>
+            <rect x="0" y="54" width="152" height="244" fill="url(#grassG)"/>
+            <rect x="856" y="54" width="104" height="250" fill="#CBD5E1"/>
+            <rect x="862" y="54" width="98" height="244" fill="url(#grassG)"/>
+            <!-- lower island band -->
+            <rect x="0" y="432" width="20" height="62" fill="#CBD5E1"/>
+            <rect x="0" y="436" width="14" height="58" fill="url(#grassG)"/>
+            <rect x="140" y="432" width="730" height="62" fill="#CBD5E1"/>
+            <rect x="146" y="436" width="718" height="58" rx="6" fill="url(#grassG)"/>
+            <rect x="950" y="432" width="10" height="62" fill="#CBD5E1"/>
+            <!-- lower sidewalk with crossings -->
+            <rect y="494" width="960" height="12" fill="#E2E8F0"/>
+            <rect x="20" y="494" width="120" height="12" fill="#2B3242"/>
+            <rect x="870" y="494" width="80" height="12" fill="#2B3242"/>
+            <g fill="#E5E7EB" opacity=".85" id="zebra"></g>
+            <rect y="506" width="960" height="3" fill="#CBD5E1"/>
+            <rect x="20" y="506" width="120" height="3" fill="#2B3242"/>
+            <rect x="870" y="506" width="80" height="3" fill="#2B3242"/>
+            <!-- street -->
+            <rect y="509" width="960" height="91" fill="#000" opacity=".12"/>
+            <path d="M0 556H960" stroke="#E5E7EB" stroke-width="3" stroke-dasharray="28 20" opacity=".7"/>
+            <path d="M0 596H960" stroke="#E5E7EB" stroke-width="2" opacity=".45"/>
+            <!-- aisle markings -->
+            <path d="M166 365H852" stroke="#E5E7EB" stroke-width="2.5" stroke-dasharray="24 16" opacity=".55"/>
+            <g fill="#E5E7EB" opacity=".5">
+              <use href="#arrowR" x="320" y="326"/><use href="#arrowR" x="600" y="326"/>
+              <use href="#arrowR" x="440" y="403"/><use href="#arrowR" x="720" y="403"/>
+              <path d="M910 432l-12 -16h8v-18h8v18h8z"/>
+              <path d="M80 380l-12 16h8v18h8v-18h8z"/>
+            </g>
+            <g id="bayPaint"></g>
+            <g id="stains" fill="#141925"></g>
+            <!-- EV charger next to P6 -->
+            <g transform="translate(873 96)">
+              <path d="M0 26 C 0 48, -20 52, -34 60" fill="none" stroke="#1F2937" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="-7" y="-4" width="16" height="32" rx="3" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2"/>
+              <rect x="-4" y="1" width="10" height="8" rx="1.5" fill="#0EA5A4"/>
+              <path d="M2 13l-3.5 6h3l-1.5 5 4.5 -7h-3l1.5 -4z" fill="#0F766E"/>
+            </g>
+            <g id="trees"></g>
+            <!-- bench -->
+            <g transform="translate(70 270)"><rect x="-22" y="-5" width="44" height="10" rx="2" fill="#A16207"/><rect x="-22" y="-5" width="44" height="3" rx="1.5" fill="#CA8A04"/></g>
+            <!-- entry barrier -->
+            <g id="barrier" transform="translate(146 478)">
+              <g id="barrierArm"><rect x="-126" y="-4" width="120" height="8" rx="3" fill="url(#armStripe)" stroke="#0F172A" stroke-opacity=".6"/><circle cx="-122" cy="0" r="3" fill="#0F172A"/></g>
+              <rect x="-8" y="-8" width="16" height="16" rx="3" fill="#334155" stroke="#0F172A"/>
+              <circle r="3" fill="#94A3B8"/>
+            </g>
+            <!-- exit barrier -->
+            <g id="exitBarrier">
+              <g id="exitArm"><rect x="868" y="474" width="82" height="8" rx="3" fill="url(#armStripe)" stroke="#0F172A" stroke-opacity=".6"/></g>
+              <rect x="856" y="470" width="16" height="16" rx="3" fill="#334155" stroke="#0F172A"/>
+              <circle cx="864" cy="478" r="3" fill="#94A3B8"/>
+            </g>
+          </g>
+
+          <rect class="night-ov deco" width="960" height="600" fill="#0A1222"/>
+          <g id="glows" class="deco"></g>
+          <g id="tints" class="deco"></g>
+          <g id="cars"></g>
+          <g id="pathScratch" visibility="hidden"></g>
+
+          <!-- ===== overhead / signage ===== -->
+          <g id="top" class="deco">
+            <g id="sensorCone">
+              <path d="M70 472 L40 566 L120 566 L90 472 Z" fill="rgba(245,158,11,.16)" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4 4"/>
+              <path d="M62 492 Q80 484 98 492 M54 516 Q80 504 106 516 M46 540 Q80 524 114 540" fill="none" stroke="#F59E0B" stroke-width="1.6"/>
+            </g>
+            <rect x="14" y="452" width="132" height="18" rx="3" fill="#0F172A"/>
+            <text x="80" y="465.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" id="svgEntry">GİRİŞ</text>
+            <g transform="translate(80 473)">
+              <rect x="-13" y="-3" width="26" height="8" rx="1.5" fill="#2F5BEA" stroke="#0F172A"/>
+              <circle cx="-6.5" cy="1" r="2.6" fill="#E2E8F0"/><circle cx="6.5" cy="1" r="2.6" fill="#E2E8F0"/>
+            </g>
+            <rect x="866" y="452" width="88" height="18" rx="3" fill="#0F172A"/>
+            <text x="910" y="465.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" id="svgExit">ÇIXIŞ</text>
+            <rect x="864" y="439" width="8" height="10" rx="2" fill="#0F172A"/>
+            <rect x="948" y="439" width="8" height="10" rx="2" fill="#0F172A"/>
+            <line id="exitBeam" x1="872" y1="444" x2="948" y2="444" stroke="#FF6B6F" stroke-opacity=".85" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="146" cy="478" r="4" fill="#EF4444" id="gateLight" class="blink"/>
+            <circle cx="864" cy="478" r="4" fill="#EF4444" id="exitLight" class="blink"/>
+            <!-- hub sign on the island -->
+            <g transform="translate(355 448)">
+              <rect width="300" height="34" rx="9" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <rect x="6" y="5" width="24" height="24" rx="6" fill="#2F5BEA"/>
+              <text x="18" y="22.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">P</text>
+              <text x="40" y="22.5" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#0F172A" id="svgHub">—</text>
+            </g>
+          </g>
+
+          <g id="bays"></g>
+
+          <g id="gateHit" role="button" tabindex="0">
+            <title id="gateHitTitle">Test</title>
+            <rect x="10" y="436" width="160" height="62" rx="8" fill="transparent" stroke="transparent" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="sugg" id="sugg" role="status" hidden>
+          <span class="si"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5l6 11H2z"/><path d="M8 6.8v3"/><path d="M8 11.8v.2"/></svg></span>
+          <p id="suggText"></p>
+          <button class="btn sm brand-o" id="suggGo" type="button"><span data-i18n="sugg.go">Keç</span><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5"/></svg></button>
+        </div>
+        <div class="pop" id="carPop" role="dialog" aria-labelledby="popTitle" hidden>
+          <div class="pop-h"><b id="popTitle">P1</b><span class="plate" id="popPlate">10-AB-123</span><button class="pop-x" id="popClose" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+          <dl>
+            <dt data-i18n="pop.in">Giriş vaxtı</dt><dd id="popIn">—</dd>
+            <dt data-i18n="bt.dur">Müddət</dt><dd id="popDur">—</dd>
+          </dl>
+          <button class="btn" id="popExit" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 3.5h3v9h-3M6.5 5L3.5 8l3 3M3.5 8h7"/></svg><span data-i18n="pop.exit">Çıxart</span></button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn primary" id="btnEnter" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span data-i18n="btn.enter">Maşın daxil et</span></button>
+        <button class="btn" id="btnExit" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg><span data-i18n="btn.exit">Maşın çıxart</span></button>
+        <button class="btn" id="btnAuto" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5"/></svg><span id="autoLabel">Avto-trafik</span></button>
+        <button class="btn" id="btnDemo" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg><span id="demoLabel">Demo ssenari</span></button>
+        <button class="btn" id="btnNight" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg><span data-i18n="btn.night">Gecə</span></button>
+        <div class="spd"><span data-i18n="speed">Sürət</span>
+          <div class="seg" role="group" aria-label="Speed">
+            <button type="button" data-speed="1" aria-pressed="true">1x</button>
+            <button type="button" data-speed="2" aria-pressed="false">2x</button>
+            <button type="button" data-speed="3" aria-pressed="false">3x</button>
+          </div>
+        </div>
+        <span class="grow"></span>
+        <button class="btn" id="btnReset" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.6M3 2.5v2.5h2.5"/></svg><span data-i18n="btn.reset">Sıfırla</span></button>
+      </div>
+    </div>
+
+    <div class="side"><div class="side-in">
+      <div class="card map-card">
+        <div class="card-h"><div class="hl"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg></span><h2 data-i18n="map.title">Yasamal xəritəsi</h2></div><span class="pill neutral" id="cityTotal">—</span></div>
+        <div class="map-box" id="mapBox">
+          <div id="map"></div>
+          <svg id="schem" hidden aria-hidden="true"></svg>
+          <div class="pins" id="pins"><svg id="pinLines" aria-hidden="true"></svg></div>
+          <div class="schem-badge" id="schemBadge" hidden><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4l4-1.5 4 1.5 4-1.5v9.5l-4 1.5-4-1.5-4 1.5z"/><path d="M6 2.5v9.5M10 4v9.5"/></svg><span data-i18n="schem">Sxematik xəritə</span></div>
+        </div>
+        <div class="hubs" id="hubList" role="group"></div>
+      </div>
+      <div class="card log-card">
+        <div class="card-h">
+          <div class="hl"><span class="chip"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h10M3 6.5h10M3 9.5h6M3 12.5h8"/></svg></span><h2 data-i18n="log.title">Canlı jurnal</h2></div>
+          <div class="log-tools">
+            <label class="tgl"><input type="checkbox" id="autoscroll" checked><span data-i18n="ser.scroll">Avtosürüşmə</span></label>
+            <button class="btn sm" id="btnClear" type="button" data-i18n="ser.clear">Təmizlə</button>
+            <button class="btn sm" id="btnExport" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg><span data-i18n="ser.dl">Yüklə (.txt)</span></button>
+          </div>
+        </div>
+        <pre id="log" aria-live="polite"></pre>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <span class="fb">
+      <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="kgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F5BEA"/><stop offset="1" stop-color="#5B8CFF"/></linearGradient></defs>
+        <rect width="32" height="32" rx="9" fill="url(#kgB)"/>
+        <g stroke="#fff" stroke-linecap="round" fill="none"><path d="M10 7.5v17" stroke-width="3.2"/><path d="M21.5 7.5L13 16l5 5" stroke-width="3.2" stroke-linejoin="round"/><path d="M20 23l1.6 1.6" stroke-width="2.4"/></g>
+        <circle cx="24.6" cy="26.4" r="2.4" fill="#fff"/>
+      </svg>
+      <span data-i18n="foot.copy">© 2026 Koramex — Ağıllı Dayanacaq Sistemi</span>
+    </span>
+    <button class="link" id="btnTech" type="button"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/></svg><span data-i18n="foot.tech">Texniki məlumat (Arduino)</span></button>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<dialog class="modal" id="techModal" aria-labelledby="techTitle">
+  <div class="modal-h">
+    <h2 id="techTitle" data-i18n="foot.tech">Texniki məlumat (Arduino)</h2>
+    <button class="btn" type="button" id="btnClose"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg><span data-i18n="modal.close">Bağla</span></button>
+  </div>
+  <div class="modal-b">
+    <div>
+      <h3 data-i18n="code.parts">Komponentlər və pinlər</h3>
+      <div class="tbl">
+        <table class="pin-tbl">
+          <thead><tr><th data-i18n="th.c">Komponent</th><th data-i18n="th.q">Say</th><th data-i18n="th.p">Pin</th><th data-i18n="th.f">Funksiya</th></tr></thead>
+          <tbody>
+            <tr><td class="c">Arduino Uno R3<small>ATmega328P · 16 MHz</small></td><td class="q">1</td><td class="p">USB / VIN · 5V · GND</td><td data-i18n="hw.uno"></td></tr>
+            <tr><td class="c">HC-SR04<small data-i18n="hw.s.sr04"></small></td><td class="q">1</td><td class="p">TRIG D2 · ECHO D3</td><td data-i18n="hw.sr04"></td></tr>
+            <tr><td class="c">IR FC-51<small data-i18n="hw.s.ir"></small></td><td class="q">7</td><td class="p">D4 D5 D6 D7 D8 D10<br>A3</td><td data-i18n="hw.ir"></td></tr>
+            <tr><td class="c">SG90<small>180° · 4.8–6 V</small></td><td class="q">1</td><td class="p">D9 (PWM)</td><td data-i18n="hw.servo"></td></tr>
+            <tr><td class="c">LCD 16×2 + I²C<small>PCF8574 · 0x27</small></td><td class="q">1</td><td class="p">SDA A4 · SCL A5</td><td data-i18n="hw.lcd"></td></tr>
+            <tr><td class="c">LED 5 mm R/G<small>220 Ω × 12</small></td><td class="q">6+6</td><td class="p">D11 D12 D13 A0 A1 A2</td><td data-i18n="hw.led"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" data-i18n="hw.note"></p>
+      <p class="libs" data-i18n-html="code.libs"></p>
+    </div>
+    <div class="editor">
+      <div class="code-h">
+        <span class="file">koramex_parking.ino</span>
+        <span class="meta" id="codeMeta"></span>
+        <span class="tools">
+          <button class="btn" type="button" id="btnDl"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg><span data-i18n="code.dl">.ino yüklə</span></button>
+          <button class="btn" type="button" id="btnCopy"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1 1 0 0 0 9.5 2.5h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H5"/></svg><span id="copyLabel">Kodu kopyala</span></button>
+        </span>
+      </div>
+      <div class="code-body"><pre id="codeView"></pre></div>
+    </div>
+  </div>
+</dialog>
+
+<script type="text/plain" id="inoSource">/*
+ * ------------------------------------------------------------
+ *  KORAMEX - Smart Parking System               firmware v1.0
+ * ------------------------------------------------------------
+ *  Board    : Arduino Uno R3 (ATmega328P @ 16 MHz)
+ *  Sensors  : HC-SR04 (entry gate), 6x IR (bays P1-P6), 1x IR (exit)
+ *  Actuator : SG90 servo (barrier arm, 0 = closed, 90 = open)
+ *  Display  : 16x2 LCD with PCF8574 I2C backpack (address 0x27)
+ *  LEDs     : one pin per bay -> HIGH = green (free), LOW = red
+ *             green: pin -> 220R -> LED -> GND
+ *             red  : 5V  -> 220R -> LED -> pin
+ *
+ *  Library  : "LiquidCrystal I2C" by Frank de Brabander
+ *             (Arduino IDE -> Tools -> Manage Libraries)
+ * ------------------------------------------------------------
+ */
+
+#include <Wire.h>
+#include <Servo.h>
+#include <LiquidCrystal_I2C.h>
+
+// ---------- Pin map -----------------------------------------
+const uint8_t PIN_TRIG    = 2;
+const uint8_t PIN_ECHO    = 3;
+const uint8_t PIN_SERVO   = 9;
+const uint8_t PIN_IR_EXIT = A3;
+
+const uint8_t BAY_COUNT = 6;
+const uint8_t PIN_IR_BAY[BAY_COUNT]  = { 4, 5, 6, 7, 8, 10 };
+const uint8_t PIN_LED_BAY[BAY_COUNT] = { 11, 12, 13, A0, A1, A2 };
+
+// ---------- Tuning ------------------------------------------
+const uint8_t  DETECT_CM        = 15;     // car is at the gate below this
+const uint8_t  RELEASE_CM       = 25;     // hysteresis: car has moved on
+const uint8_t  SERVO_CLOSED     = 0;
+const uint8_t  SERVO_OPEN       = 90;
+const uint16_t GATE_HOLD_MS     = 4000;   // barrier stays open this long
+const uint16_t PING_PERIOD_MS   = 60;     // HC-SR04 minimum cycle time
+const uint16_t SCAN_PERIOD_MS   = 10;     // IR scan period
+const uint8_t  DEBOUNCE_TICKS   = 5;      // 5 x 10 ms = 50 ms stable
+const uint32_t ENTRY_TIMEOUT_MS = 60000;  // drop a reservation after 60 s
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+Servo barrier;
+
+bool     bayOccupied[BAY_COUNT];
+uint8_t  bayDebounce[BAY_COUNT];
+uint8_t  occupiedCount   = 0;
+uint8_t  pendingEntries  = 0;   // cars past the gate that have not parked yet
+uint32_t pendingSince    = 0;
+
+bool     gateOpen        = false;
+bool     carAtGate       = false;
+bool     fullLogged      = false;
+bool     exitBeamBlocked = false;
+uint32_t gateOpenedAt    = 0;
+uint32_t lastPing        = 0;
+uint32_t lastScan        = 0;
+
+// ------------------------------------------------------------
+uint8_t freeSpots() {
+  int16_t f = (int16_t)BAY_COUNT - occupiedCount - pendingEntries;
+  return f > 0 ? (uint8_t)f : 0;
+}
+
+void logTag(const __FlashStringHelper *tag) {
+  Serial.print('[');
+  Serial.print(tag);
+  Serial.print(F("] "));
+}
+
+void logFree() {
+  Serial.print(F(" | Free: "));
+  Serial.print(freeSpots());
+  Serial.print('/');
+  Serial.println(BAY_COUNT);
+}
+
+int readDistanceCm() {
+  digitalWrite(PIN_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(PIN_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(PIN_TRIG, LOW);
+  unsigned long echoUs = pulseIn(PIN_ECHO, HIGH, 25000UL); // ~4 m max
+  if (echoUs == 0) return -1;                              // no echo
+  return (int)(echoUs / 58UL);
+}
+
+void setBayLed(uint8_t i) {
+  digitalWrite(PIN_LED_BAY[i], bayOccupied[i] ? LOW : HIGH);
+}
+
+void updateLcd() {
+  lcd.setCursor(0, 0);
+  lcd.print(F("Bos yerler: "));
+  lcd.print(freeSpots());
+  lcd.print('/');
+  lcd.print(BAY_COUNT);
+  lcd.print(' ');
+
+  lcd.setCursor(0, 1);
+  if (gateOpen) {
+    lcd.print(F("Bariyer: ACIQ   "));
+  } else if (freeSpots() == 0) {
+    lcd.print(F("    DOLUDUR!    "));
+  } else {
+    lcd.print(F("Bariyer: BAGLI  "));
+  }
+}
+
+// ---------- Barrier -----------------------------------------
+void openGate(int dist) {
+  barrier.write(SERVO_OPEN);
+  gateOpen     = true;
+  gateOpenedAt = millis();
+  pendingEntries++;
+  pendingSince = gateOpenedAt;
+
+  logTag(F("ENTRY_SENSOR"));
+  Serial.print(F("Dist: "));
+  Serial.print(dist);
+  Serial.print(F("cm -> Servo: 90 deg OPEN"));
+  logFree();
+  updateLcd();
+}
+
+void closeGate() {
+  barrier.write(SERVO_CLOSED);
+  gateOpen = false;
+  logTag(F("GATE"));
+  Serial.print(F("Servo: 0 deg CLOSED"));
+  logFree();
+  updateLcd();
+}
+
+void handleEntry(uint32_t now) {
+  if (now - lastPing < PING_PERIOD_MS) return;
+  lastPing = now;
+
+  int  dist = readDistanceCm();
+  bool near = (dist > 0 && dist < DETECT_CM);
+  bool gone = (dist < 0 || dist > RELEASE_CM);
+
+  if (gateOpen) {
+    if (near) gateOpenedAt = now;          // car still under the arm
+    if (gone) carAtGate = false;
+    if (now - gateOpenedAt >= GATE_HOLD_MS) closeGate();
+    return;
+  }
+
+  if (near) {
+    if (!carAtGate) {                      // new car arrived
+      carAtGate  = true;
+      fullLogged = false;
+    }
+    if (freeSpots() > 0) {
+      openGate(dist);
+    } else if (!fullLogged) {              // lot is full: keep arm down
+      fullLogged = true;
+      logTag(F("ENTRY_SENSOR"));
+      Serial.print(F("Dist: "));
+      Serial.print(dist);
+      Serial.print(F("cm -> FULL | Servo: 0 deg LOCKED"));
+      logFree();
+      updateLcd();
+    }
+  } else if (gone) {
+    carAtGate = false;
+  }
+}
+
+// ---------- Bay sensors -------------------------------------
+void scanBays() {
+  for (uint8_t i = 0; i < BAY_COUNT; i++) {
+    bool raw = (digitalRead(PIN_IR_BAY[i]) == LOW);  // LOW = car present
+    if (raw == bayOccupied[i]) {
+      bayDebounce[i] = 0;
+      continue;
+    }
+    if (++bayDebounce[i] < DEBOUNCE_TICKS) continue;
+
+    bayDebounce[i] = 0;
+    bayOccupied[i] = raw;
+    if (raw) {
+      occupiedCount++;
+      if (pendingEntries > 0) pendingEntries--;      // reserved car parked
+    } else if (occupiedCount > 0) {
+      occupiedCount--;
+    }
+    setBayLed(i);
+
+    Serial.print(F("[IR_P"));
+    Serial.print(i + 1);
+    Serial.print(F("] "));
+    Serial.print(raw ? F("LOW -> OCCUPIED | LED: RED")
+                     : F("HIGH -> FREE | LED: GREEN"));
+    logFree();
+    updateLcd();
+  }
+}
+
+void handleExit() {
+  bool blocked = (digitalRead(PIN_IR_EXIT) == LOW);
+  if (blocked && !exitBeamBlocked) {
+    logTag(F("EXIT_SENSOR"));
+    Serial.print(F("Beam interrupted -> vehicle left the lot"));
+    logFree();
+  }
+  exitBeamBlocked = blocked;
+}
+
+void checkReservation(uint32_t now) {
+  if (pendingEntries > 0 && now - pendingSince > ENTRY_TIMEOUT_MS) {
+    pendingEntries = 0;
+    logTag(F("CTRL"));
+    Serial.print(F("Entry reservation timed out"));
+    logFree();
+    updateLcd();
+  }
+}
+
+// ------------------------------------------------------------
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(PIN_TRIG, OUTPUT);
+  pinMode(PIN_ECHO, INPUT);
+  pinMode(PIN_IR_EXIT, INPUT);
+  for (uint8_t i = 0; i < BAY_COUNT; i++) {
+    pinMode(PIN_IR_BAY[i], INPUT);
+    pinMode(PIN_LED_BAY[i], OUTPUT);
+  }
+
+  barrier.attach(PIN_SERVO);
+  barrier.write(SERVO_CLOSED);
+
+  lcd.init();
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print(F("KORAMEX    v1.0 "));
+  lcd.setCursor(0, 1);
+  lcd.print(F("Smart Parking   "));
+  delay(1500);
+
+  for (uint8_t i = 0; i < BAY_COUNT; i++) {          // initial bay state
+    bayOccupied[i] = (digitalRead(PIN_IR_BAY[i]) == LOW);
+    bayDebounce[i] = 0;
+    if (bayOccupied[i]) occupiedCount++;
+    setBayLed(i);
+  }
+
+  lcd.clear();
+  updateLcd();
+
+  logTag(F("SYSTEM"));
+  Serial.print(F("Boot OK. Bays: "));
+  Serial.print(BAY_COUNT);
+  logFree();
+}
+
+void loop() {
+  uint32_t now = millis();
+
+  if (now - lastScan >= SCAN_PERIOD_MS) {
+    lastScan = now;
+    scanBays();
+    handleExit();
+  }
+  handleEntry(now);
+  checkReservation(now);
+}
+</script>
+<script>
+(function(){
+"use strict";
+
+/* =========================================================
+   1. TRANSLATIONS
+   ========================================================= */
+const I18N = {
+az:{
+  "tab.sim":"Xəritə & Simulyator","k.hub":"Aktiv dayanacaq","k.occ":"Doluluq dərəcəsi","k.trf":"Canlı trafik","k.tel":"Aparat telemetriyası","k.city":"Yasamal üzrə: {f}/{n} boş","ser.export":"Export .txt","tab.code":"Arduino Kodu",
+  "map.title":"Yasamal · Ağıllı dayanacaqlar","map.total":"Boş: {f}/{n}",
+  "map.offline":"Xəritə yüklənmədi — internet bağlantısı tələb olunur. Dayanacağı aşağıdakı siyahıdan seçin.",
+  "map.tiles":"Xəritə təsvirləri yüklənmir. İnternet bağlantısını yoxlayın — dayanacaq nişanları yenə də işləyir.",
+  "pop.free":"Boş yerlər","pop.active":"Simulyatorda açıqdır","pop.open":"Simulyatorda açmaq üçün klikləyin",
+  "st.ok":"Boş yer var","st.low":"Az yer qalıb","st.full":"DOLUDUR",
+  "hub1":"Elmlər Akademiyası","hub2":"İnşaatçılar m/s","hub3":"Hüseyn Cavid pr.","hub4":"Statistika Dairəsi",
+  "hub.meta":"Yasamal, Bakı · {lat}, {lng}",
+  "speed":"Sürət",
+  "btn.enter":"+ Maşın daxil et","btn.exit":"− Maşın çıxart","btn.autoStart":"Avto-trafik: Başlat","btn.autoStop":"Avto-trafik: Dayandır","btn.reset":"Sıfırla",
+  "sim.hint":"Boş yerə klik — maşın ora gedir · Dolu yerə klik — maşın çıxır · Bariyerə klik — sensor testi",
+  "lg.free":"Boş","lg.res":"Yolda","lg.occ":"Dolu",
+  "disp.free":"Boş Yerlər",
+  "ro.gate":"Bariyer","ro.queue":"Növbə",
+  "gate.open":"AÇIQ","gate.closed":"BAĞLI","gate.locked":"KİLİDLİ","gate.moving":"HƏRƏKƏTDƏ",
+  "stat.in":"Daxil olub","stat.out":"Çıxıb","stat.occ":"Doluluq",
+  "svg.entry":"GİRİŞ","svg.exit":"ÇIXIŞ","gate.test":"Sensoru və bariyeri test et",
+  "ser.scroll":"Avtosürüşmə","ser.clear":"Təmizlə","ser.hide":"Gizlət","ser.show":"Göstər",
+  "code.parts":"Komponentlər və pinlər",
+  "th.c":"Komponent","th.q":"Say","th.p":"Pin","th.f":"Funksiya",
+  "hw.uno":"Mərkəzi kontroller: sensorları oxuyur, yerləri hesablayır, servo, LED və displeyi idarə edir.",
+  "hw.sr04":"Girişə yaxınlaşan avtomobilin məsafəsini ölçür (2–400 sm). 15 sm-dən az olduqda avtomobil aşkarlanır.",
+  "hw.ir":"Hər park yerində və çıxışda avtomobilin olub-olmadığını aşkarlayır (aktiv LOW).",
+  "hw.servo":"Bariyer qolunu hərəkət etdirir: 0° bağlı, 90° açıq.",
+  "hw.lcd":"Boş yerlərin sayını və bariyerin vəziyyətini göstərir.",
+  "hw.led":"Hər yer üçün bir pin: HIGH → yaşıl (boş), LOW → qırmızı (dolu).",
+  "hw.note":"Qeyd: hər yerin yaşıl LED-i pin → 220 Ω → GND, qırmızı LED-i isə 5V → 220 Ω → pin istiqamətində qoşulur. Beləliklə bir pin iki LED-i idarə edir və bütün sxem Uno-nun 18 I/O pininə sığır. Hər Koramex dayanacağında bir Arduino Uno işləyir.",
+  "code.copy":"Kodu kopyala","code.copied":"Kopyalandı ✓","code.dl":".ino yüklə",
+  "code.libs":"Tələb olunan kitabxana: <code>LiquidCrystal I2C</code> (Frank de Brabander) — Arduino IDE → Library Manager. <code>Servo</code> və <code>Wire</code> IDE ilə birlikdə gəlir. Board: <code>Arduino Uno</code>, port sürəti: <code>9600</code>.",
+  "log.boot":"Sistem işə salındı. Dayanacaq sayı: 4 | Aktiv: {h}",
+  "log.hub":"Aktiv dayanacaq: {h} | Boş: {f}/6",
+  "log.open":"Məsafə: {d}sm -> Servo: 90° AÇIQ | Boş: {f}/6",
+  "log.full":"Məsafə: {d}sm -> DOLUDUR | Servo: 0° KİLİDLİ | Boş: 0/6",
+  "log.turn":"Avtomobil geri döndü — boş yer yoxdur",
+  "log.assign":"P{n} yeri gələn avtomobilə təyin edildi",
+  "log.send":"P{n} üçün avtomobil göndərildi",
+  "log.close":"Servo: 0° BAĞLI | Boş: {f}/6",
+  "log.irOcc":"LOW -> DOLU | LED: QIRMIZI | Boş: {f}/6",
+  "log.irFree":"HIGH -> BOŞ | LED: YAŞIL | Boş: {f}/6",
+  "log.exitBeam":"Şüa kəsildi -> avtomobil ərazini tərk etdi",
+  "log.depart":"P{n}: avtomobil çıxışa yollanır",
+  "log.noCars":"Çıxış sorğusu rədd edildi — park edilmiş avtomobil yoxdur",
+  "log.queued":"Giriş məşğuldur — sorğu növbəyə alındı ({q})",
+  "log.qfull":"Növbə doludur — sorğu qəbul edilmədi",
+  "log.busy":"P{n} məşğuldur — avtomobil hərəkətdədir",
+  "log.autoOn":"Avto-trafik rejimi AKTİV (bütün dayanacaqlar)",
+  "log.autoOff":"Avto-trafik rejimi DAYANDIRILDI",
+  "log.reset":"Sıfırlama -> bütün yerlər boşaldıldı | Servo: 0° | Boş: 6/6",
+  "log.speed":"Simulyasiya sürəti: {x}x",
+  "log.test":"TEST -> Məsafə: {d}sm -> Servo: 90° AÇIQ",
+  "log.testFull":"TEST -> Məsafə: {d}sm -> DOLUDUR, bariyer kilidli qalır",
+  "log.testBusy":"Giriş məşğuldur — test sonra mümkün olacaq",
+  "log.clear":"Monitor təmizləndi"
+},
+en:{
+  "tab.sim":"Map & Simulator","k.hub":"Active hub","k.occ":"Occupancy rate","k.trf":"Live traffic","k.tel":"Hardware telemetry","k.city":"Yasamal total: {f}/{n} free","ser.export":"Export .txt","tab.code":"Arduino Code",
+  "map.title":"Yasamal · Smart parking hubs","map.total":"Free: {f}/{n}",
+  "map.offline":"The map could not load — an internet connection is required. Pick a hub from the list below.",
+  "map.tiles":"Map tiles are not loading. Check your internet connection — the hub markers still work.",
+  "pop.free":"Free spots","pop.active":"Open in the simulator","pop.open":"Click to open in the simulator",
+  "st.ok":"Spaces available","st.low":"Few spaces left","st.full":"FULL",
+  "hub1":"Academy of Sciences","hub2":"Inshaatchilar metro","hub3":"Huseyn Javid Ave.","hub4":"Statistics Committee",
+  "hub.meta":"Yasamal, Baku · {lat}, {lng}",
+  "speed":"Speed",
+  "btn.enter":"+ Enter Car","btn.exit":"− Exit Car","btn.autoStart":"Auto-Traffic: Start","btn.autoStop":"Auto-Traffic: Stop","btn.reset":"Reset",
+  "sim.hint":"Click an empty bay — a car parks there · Click an occupied bay — it leaves · Click the barrier — sensor test",
+  "lg.free":"Free","lg.res":"Incoming","lg.occ":"Occupied",
+  "disp.free":"Free Spots",
+  "ro.gate":"Barrier","ro.queue":"Queue",
+  "gate.open":"OPEN","gate.closed":"CLOSED","gate.locked":"LOCKED","gate.moving":"MOVING",
+  "stat.in":"Entered","stat.out":"Exited","stat.occ":"Occupancy",
+  "svg.entry":"ENTRY","svg.exit":"EXIT","gate.test":"Test sensor and barrier",
+  "ser.scroll":"Autoscroll","ser.clear":"Clear","ser.hide":"Hide","ser.show":"Show",
+  "code.parts":"Components & pinout",
+  "th.c":"Component","th.q":"Qty","th.p":"Pins","th.f":"Function",
+  "hw.uno":"Main controller: reads the sensors, counts bays, and drives the servo, LEDs and display.",
+  "hw.sr04":"Measures the distance of a car approaching the entry (2–400 cm). A car is detected below 15 cm.",
+  "hw.ir":"Detects vehicle presence in each bay and at the exit (active LOW).",
+  "hw.servo":"Moves the barrier arm: 0° closed, 90° open.",
+  "hw.lcd":"Shows the free-spot count and the barrier state.",
+  "hw.led":"One pin per bay: HIGH → green (free), LOW → red (occupied).",
+  "hw.note":"Note: each bay's green LED is wired pin → 220 Ω → GND and its red LED 5V → 220 Ω → pin. One pin therefore drives both LEDs, and the whole circuit fits the Uno's 18 I/O pins. Each Koramex hub runs its own Arduino Uno.",
+  "code.copy":"Copy Code","code.copied":"Copied ✓","code.dl":"Download .ino",
+  "code.libs":"Required library: <code>LiquidCrystal I2C</code> (Frank de Brabander) — Arduino IDE → Library Manager. <code>Servo</code> and <code>Wire</code> ship with the IDE. Board: <code>Arduino Uno</code>, baud rate: <code>9600</code>.",
+  "log.boot":"System boot. Hubs: 4 | Active: {h}",
+  "log.hub":"Active hub: {h} | Free: {f}/6",
+  "log.open":"Dist: {d}cm -> Servo: 90° OPEN | Free: {f}/6",
+  "log.full":"Dist: {d}cm -> FULL | Servo: 0° LOCKED | Free: 0/6",
+  "log.turn":"Vehicle turned away — no free bays",
+  "log.assign":"Bay P{n} assigned to incoming vehicle",
+  "log.send":"Vehicle dispatched to P{n}",
+  "log.close":"Servo: 0° CLOSED | Free: {f}/6",
+  "log.irOcc":"LOW -> OCCUPIED | LED: RED | Free: {f}/6",
+  "log.irFree":"HIGH -> FREE | LED: GREEN | Free: {f}/6",
+  "log.exitBeam":"Beam interrupted -> vehicle left the lot",
+  "log.depart":"P{n}: vehicle heading to the exit",
+  "log.noCars":"Exit request ignored — no parked vehicles",
+  "log.queued":"Gate busy — request queued ({q})",
+  "log.qfull":"Queue full — request dropped",
+  "log.busy":"P{n} busy — vehicle in motion",
+  "log.autoOn":"Auto-traffic mode ON (all hubs)",
+  "log.autoOff":"Auto-traffic mode OFF",
+  "log.reset":"Reset -> all bays cleared | Servo: 0° | Free: 6/6",
+  "log.speed":"Simulation speed: {x}x",
+  "log.test":"TEST -> Dist: {d}cm -> Servo: 90° OPEN",
+  "log.testFull":"TEST -> Dist: {d}cm -> FULL, barrier stays locked",
+  "log.testBusy":"Gate busy — try the test again shortly",
+  "log.clear":"Monitor cleared"
+},
+ru:{
+  "tab.sim":"Карта и симулятор","k.hub":"Активная парковка","k.occ":"Уровень загрузки","k.trf":"Трафик в реальном времени","k.tel":"Телеметрия","k.city":"Всего по Ясамалу: {f}/{n} своб.","ser.export":"Экспорт .txt","tab.code":"Код Arduino",
+  "map.title":"Ясамал · Умные парковки","map.total":"Своб.: {f}/{n}",
+  "map.offline":"Карта не загрузилась — нужно подключение к интернету. Выберите парковку из списка ниже.",
+  "map.tiles":"Тайлы карты не загружаются. Проверьте интернет — маркеры парковок продолжают работать.",
+  "pop.free":"Свободные места","pop.active":"Открыто в симуляторе","pop.open":"Нажмите, чтобы открыть в симуляторе",
+  "st.ok":"Есть свободные места","st.low":"Осталось мало мест","st.full":"ЗАНЯТО",
+  "hub1":"Академия наук","hub2":"м. Иншаатчылар","hub3":"пр. Гусейна Джавида","hub4":"Комитет статистики",
+  "hub.meta":"Ясамал, Баку · {lat}, {lng}",
+  "speed":"Скорость",
+  "btn.enter":"+ Въезд авто","btn.exit":"− Выезд авто","btn.autoStart":"Авто-трафик: Старт","btn.autoStop":"Авто-трафик: Стоп","btn.reset":"Сброс",
+  "sim.hint":"Клик по свободному месту — машина паркуется · по занятому — уезжает · по шлагбауму — тест датчика",
+  "lg.free":"Свободно","lg.res":"В пути","lg.occ":"Занято",
+  "disp.free":"Свободные места",
+  "ro.gate":"Шлагбаум","ro.queue":"Очередь",
+  "gate.open":"ОТКРЫТ","gate.closed":"ЗАКРЫТ","gate.locked":"БЛОК","gate.moving":"ДВИЖЕНИЕ",
+  "stat.in":"Въехало","stat.out":"Выехало","stat.occ":"Загрузка",
+  "svg.entry":"ВЪЕЗД","svg.exit":"ВЫЕЗД","gate.test":"Проверить датчик и шлагбаум",
+  "ser.scroll":"Автопрокрутка","ser.clear":"Очистить","ser.hide":"Скрыть","ser.show":"Показать",
+  "code.parts":"Компоненты и распиновка",
+  "th.c":"Компонент","th.q":"Кол.","th.p":"Пины","th.f":"Назначение",
+  "hw.uno":"Главный контроллер: опрашивает датчики, считает места, управляет сервоприводом, светодиодами и дисплеем.",
+  "hw.sr04":"Измеряет расстояние до автомобиля на въезде (2–400 см). Машина обнаруживается при расстоянии менее 15 см.",
+  "hw.ir":"Определяет наличие автомобиля на каждом месте и на выезде (активный LOW).",
+  "hw.servo":"Поднимает стрелу шлагбаума: 0° — закрыто, 90° — открыто.",
+  "hw.lcd":"Показывает число свободных мест и состояние шлагбаума.",
+  "hw.led":"Один пин на место: HIGH → зелёный (свободно), LOW → красный (занято).",
+  "hw.note":"Примечание: зелёный светодиод каждого места подключён как пин → 220 Ом → GND, красный — как 5V → 220 Ом → пин. Так один пин управляет двумя светодиодами, и вся схема умещается в 18 линий ввода-вывода Uno. На каждой парковке Koramex работает свой Arduino Uno.",
+  "code.copy":"Копировать код","code.copied":"Скопировано ✓","code.dl":"Скачать .ino",
+  "code.libs":"Необходимая библиотека: <code>LiquidCrystal I2C</code> (Frank de Brabander) — Arduino IDE → Library Manager. <code>Servo</code> и <code>Wire</code> входят в состав IDE. Плата: <code>Arduino Uno</code>, скорость порта: <code>9600</code>.",
+  "log.boot":"Система запущена. Парковок: 4 | Активная: {h}",
+  "log.hub":"Активная парковка: {h} | Своб: {f}/6",
+  "log.open":"Дист: {d}см -> Серво: 90° ОТКРЫТ | Своб: {f}/6",
+  "log.full":"Дист: {d}см -> ЗАНЯТО | Серво: 0° БЛОК | Своб: 0/6",
+  "log.turn":"Автомобиль развернулся — нет свободных мест",
+  "log.assign":"Место P{n} назначено въезжающему авто",
+  "log.send":"Авто направлено на P{n}",
+  "log.close":"Серво: 0° ЗАКРЫТ | Своб: {f}/6",
+  "log.irOcc":"LOW -> ЗАНЯТО | LED: КРАСНЫЙ | Своб: {f}/6",
+  "log.irFree":"HIGH -> СВОБОДНО | LED: ЗЕЛЁНЫЙ | Своб: {f}/6",
+  "log.exitBeam":"Луч прерван -> авто покинуло парковку",
+  "log.depart":"P{n}: авто едет к выезду",
+  "log.noCars":"Запрос на выезд отклонён — нет припаркованных авто",
+  "log.queued":"Въезд занят — запрос в очереди ({q})",
+  "log.qfull":"Очередь заполнена — запрос отклонён",
+  "log.busy":"P{n} занято — авто в движении",
+  "log.autoOn":"Режим авто-трафика ВКЛ (все парковки)",
+  "log.autoOff":"Режим авто-трафика ВЫКЛ",
+  "log.reset":"Сброс -> все места освобождены | Серво: 0° | Своб: 6/6",
+  "log.speed":"Скорость симуляции: {x}x",
+  "log.test":"ТЕСТ -> Дист: {d}см -> Серво: 90° ОТКРЫТ",
+  "log.testFull":"ТЕСТ -> Дист: {d}см -> ЗАНЯТО, шлагбаум заблокирован",
+  "log.testBusy":"Въезд занят — повторите тест чуть позже",
+  "log.clear":"Монитор очищен"
+}};
+
+
+const I18N_X = {
+az:{
+  "doc.title":"Koramex — Ağıllı Dayanacaq Sistemi","hdr.sub":"Yasamal, Bakı · ağıllı dayanacaq şəbəkəsi",
+  "k.hub":"Aktiv dayanacaq","k.occ":"Doluluq","k.trf":"Trafik","k.tel":"Aparat telemetriyası",
+  "tel.sensor":"Sensor (HC-SR04)","tel.servo":"Servo (SG90)","idle":"Gözləmədə","unit":"sm",
+  "st.ok":"Boş yer var","st.low":"Az yer qalıb","st.full":"Doludur",
+  "gate.open":"Açıq","gate.closed":"Bağlı","gate.locked":"Kilidli","gate.moving":"Hərəkətdə",
+  "sim.title":"Simulyator: {h}",
+  "sim.hint":"Boş yerə klikləyin — maşın ora park edir. Dolu yerə klikləyin — maşın çıxır. Bariyerə klikləyin — sensor testi.",
+  "btn.enter":"Maşın daxil et","btn.exit":"Maşın çıxart","btn.autoStart":"Avto-trafik","btn.autoStop":"Avto-trafiki dayandır","btn.reset":"Sıfırla",
+  "lg.free":"Boş","lg.res":"Yolda","lg.occ":"Dolu",
+  "map.title":"Yasamal xəritəsi","map.total":"Yasamal üzrə: {f}/{n} boş",
+  "map.offline":"Xəritə yüklənmədi. Dayanacağı aşağıdakı düymələrlə seçin.",
+  "map.tiles":"Xəritə təsvirləri yüklənmir. Dayanacaq düymələri işləməyə davam edir.",
+  "zoom.in":"Yaxınlaşdır","zoom.out":"Uzaqlaşdır",
+  "log.title":"Canlı jurnal","ser.scroll":"Avtosürüşmə","ser.clear":"Təmizlə","ser.dl":"Yüklə (.txt)",
+  "foot.copy":"© 2026 Koramex — Ağıllı Dayanacaq Sistemi","foot.tech":"Texniki məlumat (Arduino)","modal.close":"Bağla",
+  "code.meta":"C++ · Arduino AVR · {n} sətir","hw.s.sr04":"Ultrasəs sensoru · 40 kHz","hw.s.ir":"Maneə sensoru · aktiv LOW",
+  "hw.ir":"Hər park yerində (D4–D10) və çıxışda (A3) avtomobilin olub-olmadığını aşkarlayır.",
+  "hw.led":"Hər yer üçün bir pin (P1–P6): HIGH → yaşıl (boş), LOW → qırmızı (dolu).",
+  "speed":"Sürət","stat.in":"Daxil olub","stat.out":"Çıxıb","ro.queue":"Növbə","ro.gate":"Bariyer"
+},
+en:{
+  "doc.title":"Koramex — Smart Parking System","hdr.sub":"Yasamal, Baku · smart parking network",
+  "k.hub":"Active hub","k.occ":"Occupancy","k.trf":"Traffic","k.tel":"Hardware telemetry",
+  "tel.sensor":"Sensor (HC-SR04)","tel.servo":"Servo (SG90)","idle":"Standby","unit":"cm",
+  "st.ok":"Spaces available","st.low":"Few spaces left","st.full":"Full",
+  "gate.open":"Open","gate.closed":"Closed","gate.locked":"Locked","gate.moving":"Moving",
+  "sim.title":"Simulator: {h}",
+  "sim.hint":"Click an empty bay — a car parks there. Click an occupied bay — that car leaves. Click the barrier — sensor test.",
+  "btn.enter":"Enter car","btn.exit":"Exit car","btn.autoStart":"Auto-traffic","btn.autoStop":"Stop auto-traffic","btn.reset":"Reset",
+  "lg.free":"Free","lg.res":"En route","lg.occ":"Occupied",
+  "map.title":"Yasamal map","map.total":"Yasamal: {f}/{n} free",
+  "map.offline":"The map could not load. Pick a hub with the buttons below.",
+  "map.tiles":"Map tiles are not loading. The hub buttons still work.",
+  "zoom.in":"Zoom in","zoom.out":"Zoom out",
+  "log.title":"Live log","ser.scroll":"Autoscroll","ser.clear":"Clear","ser.dl":"Download (.txt)",
+  "foot.copy":"© 2026 Koramex — Smart Parking System","foot.tech":"Technical details (Arduino)","modal.close":"Close",
+  "code.meta":"C++ · Arduino AVR · {n} lines","hw.s.sr04":"Ultrasonic sensor · 40 kHz","hw.s.ir":"Obstacle sensor · active LOW",
+  "hw.ir":"Detects whether a vehicle is present in each bay (D4–D10) and at the exit (A3).",
+  "hw.led":"One pin per bay (P1–P6): HIGH → green (free), LOW → red (occupied).",
+  "speed":"Speed","stat.in":"Entered","stat.out":"Exited","ro.queue":"Queue","ro.gate":"Barrier"
+},
+ru:{
+  "doc.title":"Koramex — Умная система парковки","hdr.sub":"Ясамал, Баку · сеть умных парковок",
+  "k.hub":"Активная парковка","k.occ":"Загрузка","k.trf":"Трафик","k.tel":"Телеметрия оборудования",
+  "tel.sensor":"Датчик (HC-SR04)","tel.servo":"Серво (SG90)","idle":"Ожидание","unit":"см",
+  "st.ok":"Есть свободные места","st.low":"Мест почти нет","st.full":"Мест нет",
+  "gate.open":"Открыт","gate.closed":"Закрыт","gate.locked":"Заблокирован","gate.moving":"В движении",
+  "sim.title":"Симулятор: {h}",
+  "sim.hint":"Нажмите на свободное место — машина паркуется. На занятое — машина уезжает. На шлагбаум — тест датчика.",
+  "btn.enter":"Въезд авто","btn.exit":"Выезд авто","btn.autoStart":"Авто-трафик","btn.autoStop":"Остановить авто-трафик","btn.reset":"Сброс",
+  "lg.free":"Свободно","lg.res":"В пути","lg.occ":"Занято",
+  "map.title":"Карта Ясамала","map.total":"Ясамал: {f}/{n} своб.",
+  "map.offline":"Карта не загрузилась. Выберите парковку кнопками ниже.",
+  "map.tiles":"Тайлы карты не загружаются. Кнопки парковок работают.",
+  "zoom.in":"Приблизить","zoom.out":"Отдалить",
+  "log.title":"Журнал событий","ser.scroll":"Автопрокрутка","ser.clear":"Очистить","ser.dl":"Скачать (.txt)",
+  "foot.copy":"© 2026 Koramex — Умная система парковки","foot.tech":"Технические данные (Arduino)","modal.close":"Закрыть",
+  "code.meta":"C++ · Arduino AVR · {n} строк","hw.s.sr04":"Ультразвуковой датчик · 40 кГц","hw.s.ir":"Датчик препятствия · активный LOW",
+  "hw.ir":"Определяет наличие автомобиля на каждом месте (D4–D10) и на выезде (A3).",
+  "hw.led":"Один пин на место (P1–P6): HIGH → зелёный (свободно), LOW → красный (занято).",
+  "speed":"Скорость","stat.in":"Въехало","stat.out":"Выехало","ro.queue":"Очередь","ro.gate":"Шлагбаум"
+}};
+Object.keys(I18N_X).forEach(l => Object.assign(I18N[l], I18N_X[l]));
+
+const I18N_V6 = {
+az:{
+  "tagline":"Yasamal · Ağıllı dayanacaq şəbəkəsi","schem":"Sxematik xəritə",
+  "tip.free":"Boş yerlər","tip.upd":"Yeniləndi","tip.open":"Klikləyin — simulyatorda açılır","tip.active":"Simulyatorda açıqdır",
+  "ago.now":"indicə","ago.s":"{n} san əvvəl","ago.m":"{n} dəq əvvəl",
+  "bt.dur":"Müddət","bt.plate":"Nömrə","bt.free":"Klikləyin — maşın bura park edəcək","bt.route":"Avtomobil bu yerə gəlir","bt.leaving":"Avtomobil çıxır","bt.ev":"Elektromobil yeri · şarj məntəqəsi","bt.click":"Klikləyin — ətraflı məlumat və çıxış",
+  "pop.in":"Giriş vaxtı","pop.exit":"Çıxart","pop.close":"Bağla",
+  "t.res":"P{n} bron edildi","t.parked":"P{n}: avtomobil park edildi","t.exit":"Avtomobil çıxdı — P{n} boşaldı","t.full":"Dayanacaq doludur — avtomobil geri döndü",
+  "t.queued":"Giriş məşğuldur — sorğu növbədədir","t.qfull":"Növbə doludur — sorğu qəbul edilmədi","t.noCars":"Park edilmiş avtomobil yoxdur",
+  "t.demoStart":"Demo ssenari başladı (≈30 san)","t.demoEnd":"Demo ssenari bitdi","t.busy":"P{n} məşğuldur — avtomobil hərəkətdədir",
+  "sugg.full":"Bu dayanacaq doludur. Ən yaxın boş yer: {h} — {f} boş","sugg.go":"Keç","sugg.none":"Bütün dayanacaqlar doludur. Bir az gözləyin.",
+  "btn.demo":"Demo ssenari","btn.demoStop":"Demonu dayandır","btn.night":"Gecə",
+  "help.btn":"Klaviatura qısayolları","help.title":"Klaviatura qısayolları","help.e":"Maşın daxil et","help.x":"Maşın çıxart","help.spd":"Sürət: 1x / 2x / 3x",
+  "help.d":"Demo ssenarini başlat / dayandır","help.n":"Gündüz / gecə rejimi","help.q":"Bu siyahını aç / bağla","help.esc":"Pəncərələri bağla",
+  "road.cavid":"H. Cavid pr.","road.insh":"İnşaatçılar pr.",
+  "k.spark":"Son 20 hadisə","lot.title":"Dayanacaq sahəsinin sxemi",
+  "log.demoOn":"Demo ssenari başladı","log.demoOff":"Demo ssenari dayandırıldı",
+  "sim.hint":"Boş yerə klikləyin — maşın ora park edir. Maşına klikləyin — məlumat və çıxış. Bariyerə klikləyin — sensor testi."
+},
+en:{
+  "tagline":"Yasamal · Smart parking network","schem":"Schematic map",
+  "tip.free":"Free spots","tip.upd":"Updated","tip.open":"Click to open in the simulator","tip.active":"Open in the simulator",
+  "ago.now":"just now","ago.s":"{n} s ago","ago.m":"{n} min ago",
+  "bt.dur":"Duration","bt.plate":"Plate","bt.free":"Click — a car will park here","bt.route":"A car is on its way","bt.leaving":"Car is leaving","bt.ev":"EV bay · charging point","bt.click":"Click for details and exit",
+  "pop.in":"Entry time","pop.exit":"Remove car","pop.close":"Close",
+  "t.res":"P{n} reserved","t.parked":"P{n}: car parked","t.exit":"Car left — P{n} is free","t.full":"Lot is full — car turned away",
+  "t.queued":"Gate busy — request queued","t.qfull":"Queue full — request dropped","t.noCars":"No parked cars",
+  "t.demoStart":"Demo scenario started (≈30 s)","t.demoEnd":"Demo scenario finished","t.busy":"P{n} is busy — car in motion",
+  "sugg.full":"This lot is full. Nearest free spots: {h} — {f} free","sugg.go":"Go","sugg.none":"All hubs are full. Please wait a moment.",
+  "btn.demo":"Demo scenario","btn.demoStop":"Stop demo","btn.night":"Night",
+  "help.btn":"Keyboard shortcuts","help.title":"Keyboard shortcuts","help.e":"Enter a car","help.x":"Remove a car","help.spd":"Speed: 1x / 2x / 3x",
+  "help.d":"Start / stop the demo scenario","help.n":"Day / night mode","help.q":"Open / close this list","help.esc":"Close popups",
+  "road.cavid":"H. Javid Ave.","road.insh":"Inshaatchilar Ave.",
+  "k.spark":"Last 20 events","lot.title":"Parking lot diagram",
+  "log.demoOn":"Demo scenario started","log.demoOff":"Demo scenario stopped",
+  "sim.hint":"Click an empty bay — a car parks there. Click a car — details and exit. Click the barrier — sensor test."
+},
+ru:{
+  "tagline":"Ясамал · Сеть умных парковок","schem":"Схематичная карта",
+  "tip.free":"Свободно","tip.upd":"Обновлено","tip.open":"Нажмите, чтобы открыть в симуляторе","tip.active":"Открыто в симуляторе",
+  "ago.now":"только что","ago.s":"{n} с назад","ago.m":"{n} мин назад",
+  "bt.dur":"Время стоянки","bt.plate":"Номер","bt.free":"Нажмите — машина припаркуется здесь","bt.route":"Машина едет на это место","bt.leaving":"Машина выезжает","bt.ev":"Место для электромобиля · зарядка","bt.click":"Нажмите — подробности и выезд",
+  "pop.in":"Время въезда","pop.exit":"Выпустить","pop.close":"Закрыть",
+  "t.res":"P{n} забронировано","t.parked":"P{n}: машина припаркована","t.exit":"Машина уехала — P{n} свободно","t.full":"Парковка заполнена — машина развернулась",
+  "t.queued":"Въезд занят — запрос в очереди","t.qfull":"Очередь заполнена — запрос отклонён","t.noCars":"Нет припаркованных машин",
+  "t.demoStart":"Демо-сценарий запущен (≈30 с)","t.demoEnd":"Демо-сценарий завершён","t.busy":"P{n} занято — машина в движении",
+  "sugg.full":"Эта парковка заполнена. Ближайшие свободные места: {h} — {f} своб.","sugg.go":"Перейти","sugg.none":"Все парковки заполнены. Подождите немного.",
+  "btn.demo":"Демо-сценарий","btn.demoStop":"Остановить демо","btn.night":"Ночь",
+  "help.btn":"Горячие клавиши","help.title":"Горячие клавиши","help.e":"Впустить машину","help.x":"Выпустить машину","help.spd":"Скорость: 1x / 2x / 3x",
+  "help.d":"Запустить / остановить демо","help.n":"Дневной / ночной режим","help.q":"Открыть / закрыть этот список","help.esc":"Закрыть всплывающие окна",
+  "road.cavid":"пр. Г. Джавида","road.insh":"пр. Иншаатчылар",
+  "k.spark":"Последние 20 событий","lot.title":"Схема парковки",
+  "log.demoOn":"Демо-сценарий запущен","log.demoOff":"Демо-сценарий остановлен",
+  "sim.hint":"Нажмите на свободное место — машина паркуется. На машину — подробности и выезд. На шлагбаум — тест датчика."
+}};
+Object.keys(I18N_V6).forEach(l => Object.assign(I18N[l], I18N_V6[l]));
+
+let lang = "az";
+const t = (k, p) => {
+  let s = (I18N[lang] && I18N[lang][k]) ?? I18N.en[k] ?? k;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, n) => (n in p ? p[n] : m));
+  return s;
+};
+
+/* =========================================================
+   2. HELPERS
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const rnd = n => Math.floor(Math.random() * n);
+const rand = a => a[rnd(a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const HOVER = !!(window.matchMedia && window.matchMedia("(hover: hover)").matches);
+const NARROW = () => window.matchMedia && window.matchMedia("(max-width: 600px)").matches;
+const RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+let seed = 11;
+const srand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ICON = {
+  ok: '<path d="M3.5 8.5l3 3 6-7"/>',
+  route: '<path d="M3 8h9M8.5 4.5L12 8l-3.5 3.5"/>',
+  occ: '<path d="M2.5 11.5V8.4L4.2 4.5h7.6l1.7 3.9v3.1z"/><path d="M2.5 8.5h11"/><circle cx="5.2" cy="11.5" r="1.3"/><circle cx="10.8" cy="11.5" r="1.3"/>',
+  warn: '<path d="M8 2.5l6 11H2z"/><path d="M8 6.8v3"/><path d="M8 11.8v.2"/>',
+  idle: '<circle cx="8" cy="8" r="3"/>',
+  info: '<circle cx="8" cy="8" r="5.5"/><path d="M8 7.5v3.5M8 5.2v.1"/>',
+  play: '<path d="M5 3.5v9l7-4.5z"/>',
+  stop: '<rect x="4" y="4" width="8" height="8" rx="1.5"/>',
+  out: '<path d="M9.5 3.5h3v9h-3M6.5 5L3.5 8l3 3M3.5 8h7"/>'
+};
+const icoHtml = k => `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">${ICON[k]}</svg>`;
+const LV_ICON = {ok: "ok", low: "warn", full: "occ"};
+const LV_COLOR = {ok: "#0EA5A4", low: "#F59E0B", full: "#E5484D"};
+const BAY_STYLE = {
+  free:  {stroke: "#0EA5A4", text: "#0F766E", icon: "ok"},
+  route: {stroke: "#F59E0B", text: "#78350F", icon: "route"},
+  occ:   {stroke: "#E5484D", text: "#B42318", icon: "occ"}
+};
+const occColor = p => p >= 100 ? "#E5484D" : p >= 70 ? "#F59E0B" : "#0EA5A4";
+const z2 = n => String(n).padStart(2, "0");
+const fmtClock = ms => { const d = new Date(ms); return `${z2(d.getHours())}:${z2(d.getMinutes())}:${z2(d.getSeconds())}`; };
+const fmtDur = ms => {
+  const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${z2(m)}:${z2(s % 60)}` : `${z2(m)}:${z2(s % 60)}`;
+};
+const ago = ms => { const s = Math.floor((Date.now() - ms) / 1000); return s < 5 ? t("ago.now") : s < 60 ? t("ago.s", {n: s}) : t("ago.m", {n: Math.floor(s / 60)}); };
+
+/* =========================================================
+   3. GEOMETRY + CARS
+   ========================================================= */
+const N = 6;
+const BAY_X0 = i => 160 + i * 116;
+const BAY_X = i => 218 + i * 116;
+const PARK_Y = 140;
+const LANE_IN = 326;      // upper aisle lane: entering cars
+const LANE_OUT = 403;     // lower aisle lane: departing cars
+const ENTRY_X = 80, EXIT_X = 910, SPAWN_Y = 700;
+const GATE_FRONT = 486, SENSOR_Y = 466, PX_PER_CM = 1.6, DETECT_CM = 15, MAX_QUEUE = 4;
+const CAR_TYPES = {
+  sedan: {hw: 28, hl: 64, ws: -26, rt: -10, rb: 28, re: 42},
+  hatch: {hw: 27, hl: 56, ws: -22, rt: -6,  rb: 38, re: 48},
+  suv:   {hw: 30, hl: 67, ws: -30, rt: -14, rb: 44, re: 56, rails: true}
+};
+const TYPES = ["sedan", "sedan", "hatch", "suv"];
+const CAR_COLORS = ["#F8FAFC", "#CBD5E1", "#475569", "#111827", "#1E3A8A", "#991B1B", "#D6C7A1"];
+const PL = "ABCDEFGHIJKLMNOPQRSTUVXYZ";
+const genPlate = () => `${rand(["10", "90", "99", "77", "50", "20", "01"])}-${PL[rnd(PL.length)]}${PL[rnd(PL.length)]}-${rnd(900) + 100}`;
+const newCar = () => ({color: rand(CAR_COLORS), type: rand(TYPES), plate: genPlate()});
+
+/* =========================================================
+   4. STATE — 4 independent hubs
+   ========================================================= */
+const HUBS = [
+  {code:"H1", key:"hub1", lat:40.3755, lng:49.8154, init:[1,0,0,0,0,0]},
+  {code:"H2", key:"hub2", lat:40.3888, lng:49.8022, init:[1,1,0,1,1,0]},
+  {code:"H3", key:"hub3", lat:40.3738, lng:49.8195, init:[1,1,1,1,1,1]},
+  {code:"H4", key:"hub4", lat:40.3802, lng:49.8278, init:[0,1,1,0,1,0]}
+];
+HUBS.forEach(h => {
+  h.bays = h.init.map(o => Object.assign({st: o ? "parked" : "free", since: o ? Date.now() - (5 + rnd(90)) * 60000 - rnd(60000) : 0}, newCar()));
+  h.entries = 0; h.exits = 0; h.hist = []; h.sig = ""; h.lastOcc = null;
+  h.updatedAt = Date.now() - rnd(50) * 1000;
+});
+
+const S = {
+  hub: 0, speed: 1,
+  queue: [], gateBusy: false, gateLocked: false,
+  servo: 0, servoTarget: 0, dist: null,
+  auto: false, autoTimer: null,
+  epoch: 0, logs: [],
+  moving: new Set(),
+  parked: Array(N).fill(null),
+  exitZone: new Set(),
+  night: false, demo: null, demoPrev: 1, holdGate: 0, backing: null
+};
+const H = () => HUBS[S.hub];
+const isOcc = b => b.st === "parked" || b.st === "leaving";
+const freeOf = h => h.bays.filter(b => b.st === "free").length;
+const occOf = h => h.bays.filter(isOcc).length;
+const available = () => freeOf(H());
+const level = f => f >= 3 ? "ok" : f > 0 ? "low" : "full";
+const hubName = h => t(h.key);
+
+const CANCEL = {cancelled: true};
+const guard = ep => { if (ep !== S.epoch) throw CANCEL; };
+const wait = (ms, ep) => new Promise((res, rej) => setTimeout(() => (ep !== S.epoch ? rej(CANCEL) : res()), ms / S.speed));
+
+function syncHist() {
+  HUBS.forEach(h => {
+    const sig = h.bays.map(b => b.st[0]).join("");
+    if (sig !== h.sig) { h.sig = sig; h.updatedAt = Date.now(); }
+    const o = occOf(h);
+    if (o !== h.lastOcc) {
+      h.lastOcc = o;
+      h.hist.push(Math.round(o / N * 100));
+      if (h.hist.length > 20) h.hist.shift();
+    }
+  });
+}
+
+/* =========================================================
+   5. SCENE BUILD
+   ========================================================= */
+const lot = $("#lot"), lotArea = $("#lotArea");
+const baysG = $("#bays"), carsG = $("#cars"), scratch = $("#pathScratch");
+const bayEls = [];
+
+function carSymbol(id, c) {
+  const {hw, hl, ws, rt, rb, re} = c;
+  const body = `M${-hw + 8} ${-hl}h${2 * hw - 16}q8 0 8 10v${2 * hl - 20}q0 10 -9 10h${-2 * hw + 18}q-9 0 -9 -10v${-2 * hl + 20}q0 -10 8 -10z`;
+  const wy1 = -hl + 16, wy2 = hl - 36;
+  return `<symbol id="${id}" overflow="visible">
+  <g fill="#0B0F17"><rect x="${-hw - 3}" y="${wy1}" width="7" height="20" rx="3"/><rect x="${hw - 4}" y="${wy1}" width="7" height="20" rx="3"/><rect x="${-hw - 3}" y="${wy2}" width="7" height="20" rx="3"/><rect x="${hw - 4}" y="${wy2}" width="7" height="20" rx="3"/></g>
+  <g fill="currentColor" stroke="rgba(15,23,42,.5)" stroke-width="1"><path d="M${-hw + 1} ${ws + 8}h-7a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h7z"/><path d="M${hw - 1} ${ws + 8}h7a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-7z"/></g>
+  <path d="${body}" fill="currentColor" stroke="rgba(15,23,42,.5)" stroke-width="1.2"/>
+  <path d="${body}" fill="url(#shade)"/>
+  <path d="M${-hw + 12} ${-hl + 8}q${hw - 12} -3 ${2 * hw - 24} 0" fill="none" stroke="rgba(15,23,42,.2)" stroke-width="1.2"/>
+  <path d="M${-hw + 6} ${ws}q${hw - 6} -10 ${2 * hw - 12} 0l-4 ${rt - ws}q${-(hw - 10)} -5 ${-(2 * hw - 20)} 0z" fill="#1E293B"/>
+  <path d="M${-hw + 12} ${ws - 3}l7 -1.6 -9 ${rt - ws + 1} -5 .8z" fill="#fff" opacity=".24"/>
+  <rect x="${-hw + 9}" y="${rt}" width="${2 * hw - 18}" height="${rb - rt}" rx="7" fill="currentColor"/>
+  <rect x="${-hw + 9}" y="${rt}" width="${2 * hw - 18}" height="${rb - rt}" rx="7" fill="#0F172A" opacity=".17"/>
+  <rect x="${-hw + 13}" y="${rt + 3}" width="9" height="${rb - rt - 6}" rx="4" fill="#fff" opacity=".13"/>
+  <g fill="#1E293B"><path d="M${-hw + 4} ${rt + 2}l3 -1v${rb - rt - 2}l-3 -1z"/><path d="M${hw - 4} ${rt + 2}l-3 -1v${rb - rt - 2}l3 -1z"/></g>
+  <path d="M${-hw + 10} ${rb}q${hw - 10} 5 ${2 * hw - 20} 0l3 ${re - rb}q${-(hw - 7)} 6 ${-(2 * hw - 14)} 0z" fill="#1E293B"/>
+  ${c.rails ? `<path d="M${-hw + 12} ${rt + 3}V${rb - 3}M${hw - 12} ${rt + 3}V${rb - 3}" stroke="rgba(15,23,42,.45)" stroke-width="2" stroke-linecap="round"/>` : ""}
+  <g fill="#FDE68A"><rect x="${-hw + 5}" y="${-hl + 1}" width="11" height="4" rx="2"/><rect x="${hw - 16}" y="${-hl + 1}" width="11" height="4" rx="2"/></g>
+  <g fill="#B91C1C"><rect x="${-hw + 5}" y="${hl - 4.5}" width="10" height="3.5" rx="1.75"/><rect x="${hw - 15}" y="${hl - 4.5}" width="10" height="3.5" rx="1.75"/></g>
+</symbol>`;
+}
+
+function buildScene() {
+  const defs = lot.querySelector("defs");
+  defs.insertAdjacentHTML("beforeend", Object.keys(CAR_TYPES).map(k => carSymbol("car-" + k, CAR_TYPES[k])).join(""));
+  // sidewalk joints
+  const pav = $("#paving");
+  for (let x = 40; x < 960; x += 40) svgEl("path", {d: `M${x} 0V48`}, pav);
+  // zebra crossings
+  const zb = $("#zebra");
+  for (let x = 26; x < 136; x += 15) svgEl("rect", {x, y: 495, width: 8, height: 10, rx: 1}, zb);
+  for (let x = 876; x < 946; x += 15) svgEl("rect", {x, y: 495, width: 8, height: 10, rx: 1}, zb);
+  // bay paint: lines with wear, numbers, wheel stops, EV
+  const bp = $("#bayPaint");
+  for (let k = 0; k <= N; k++) {
+    const x = 160 + k * 116;
+    svgEl("path", {d: `M${x} 56V298`, stroke: "#E5E7EB", "stroke-width": 3, "stroke-dasharray": `${60 + (k * 37) % 50} 3 ${90 - (k * 23) % 40} 2 400`, opacity: .9}, bp);
+    svgEl("path", {d: `M${x - 9} 298H${x + 9}`, stroke: "#E5E7EB", "stroke-width": 3, opacity: .75}, bp);
+  }
+  for (let i = 0; i < N; i++) {
+    const cx = BAY_X(i);
+    svgEl("rect", {x: cx - 25, y: 64, width: 50, height: 8, rx: 3, fill: "#CBD5E1"}, bp);
+    svgEl("rect", {x: cx - 25, y: 69, width: 50, height: 3, rx: 1.5, fill: "#94A3B8"}, bp);
+    const tx = svgEl("text", {x: cx, y: 287, "text-anchor": "middle", "font-family": "Inter, sans-serif", "font-size": 34, "font-weight": 700, fill: "#FFFFFF", opacity: .4, "aria-hidden": "true"}, bp);
+    tx.textContent = "P" + (i + 1);
+  }
+  // EV marking in P6
+  const ev = svgEl("g", {transform: `translate(${BAY_X(5)} 236)`, opacity: .55}, bp);
+  svgEl("circle", {r: 15, fill: "none", stroke: "#5EEAD4", "stroke-width": 2.5}, ev);
+  svgEl("path", {d: "M2 -9l-8 11h6l-2 7 8 -11h-6z", fill: "#5EEAD4"}, ev);
+  // oil stains
+  const st = $("#stains");
+  seed = 11;
+  for (let i = 0; i < N; i++) {
+    const cx = BAY_X(i);
+    for (let j = 0; j < 2; j++) svgEl("ellipse", {cx: cx - 14 + srand() * 28, cy: 150 + srand() * 70, rx: 8 + srand() * 10, ry: 5 + srand() * 7, opacity: .22 + srand() * .2}, st);
+  }
+  [[300, 352], [520, 410], [690, 345], [80, 470], [910, 520]].forEach(([x, y]) => svgEl("ellipse", {cx: x, cy: y, rx: 14, ry: 8, opacity: .25}, st));
+  // trees and lamps
+  const tr = $("#trees"), gl = $("#glows");
+  for (let k = 0; k <= N; k++) {
+    const x = 160 + k * 116;
+    if (k % 2 === 0) svgEl("use", {href: "#tree", x, y: 24}, tr);
+    else {
+      svgEl("circle", {cx: x, cy: 18, r: 4, fill: "#64748B"}, tr);
+      svgEl("path", {d: `M${x} 18V36`, stroke: "#64748B", "stroke-width": 2.5}, tr);
+      svgEl("rect", {class: "lamp-head", x: x - 8, y: 34, width: 16, height: 6, rx: 3, fill: "#E2E8F0", stroke: "#64748B"}, tr);
+      svgEl("ellipse", {class: "lamp-glow", cx: x, cy: 120, rx: 150, ry: 120, fill: "url(#lampG)"}, gl);
+    }
+  }
+  [[46, 104], [112, 176], [44, 220], [918, 196], [930, 262]].forEach(([x, y]) => svgEl("use", {href: "#tree", x, y}, tr));
+  [[180, 464], [214, 470], [250, 462], [770, 466], [806, 460], [838, 470], [7, 466]].forEach(([x, y]) => svgEl("use", {href: "#shrub", x, y}, tr));
+  [[80, 420], [910, 420], [505, 400]].forEach(([x, y]) => svgEl("ellipse", {class: "lamp-glow", cx: x, cy: y, rx: 120, ry: 90, fill: "url(#lampG)"}, gl));
+  // per-bay floor tints + interactive bay groups
+  const tints = $("#tints");
+  for (let i = 0; i < N; i++) {
+    const x0 = BAY_X0(i), cx = BAY_X(i);
+    const tFree = svgEl("rect", {class: "tint", x: x0 + 4, y: 56, width: 108, height: 240, rx: 6, fill: "url(#tealGlow)"}, tints);
+    const tRes = svgEl("rect", {class: "tint", x: x0 + 6, y: 58, width: 104, height: 236, rx: 6, fill: "rgba(245,158,11,.12)", stroke: "#F59E0B", "stroke-width": 2.5, "stroke-dasharray": "10 7"}, tints);
+    tRes.style.display = "none";
+    const g = svgEl("g", {class: "bay free", tabindex: "0", role: "button", "data-i": i}, baysG);
+    const hit = svgEl("rect", {class: "bay-hit", x: x0 + 4, y: 6, width: 108, height: 292, rx: 8}, g);
+    const ghost = svgEl("g", {class: "ghost", transform: `translate(${cx} ${PARK_Y})`}, g);
+    const gu = svgEl("use", {href: "#car-sedan"}, ghost); gu.style.color = "#F8FAFC";
+    svgEl("rect", {x: -31, y: -67, width: 62, height: 134, rx: 14, fill: "none", stroke: "#F8FAFC", "stroke-width": 2, "stroke-dasharray": "6 5"}, ghost);
+    const badge = svgEl("rect", {x: cx - 36, y: 10, width: 72, height: 28, rx: 14, fill: "#FFFFFF", stroke: "#0EA5A4", "stroke-width": 2.5}, g);
+    const ico = svgEl("g", {transform: `translate(${cx - 28} 16)`, fill: "none", stroke: "#0EA5A4", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round"}, g);
+    ico.innerHTML = ICON.ok;
+    const lbl = svgEl("text", {x: cx + 9, y: 30, "text-anchor": "middle", "font-family": "Inter, sans-serif", "font-size": 16, "font-weight": 700, fill: "#0F766E"}, g);
+    lbl.textContent = "P" + (i + 1);
+    bayEls.push({g, hit, badge, ico, lbl, tFree, tRes, kind: "free"});
+    g.addEventListener("click", e => { e.stopPropagation(); bayClick(i, true); });
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bayClick(i, true); } });
+    g.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showTip(bayTipHtml(i), e.clientX, e.clientY, {kind: "bay", i}); });
+    g.addEventListener("mousemove", e => { if (tipSrc && tipSrc.kind === "bay" && tipSrc.i === i) placeTip(e.clientX, e.clientY); });
+    g.addEventListener("pointerleave", () => hideTip("bay", i));
+    g.addEventListener("focus", () => { if (!g.matches(":focus-visible")) return; const r = hit.getBoundingClientRect(); showTip(bayTipHtml(i), r.left + r.width / 2, r.top + 12, {kind: "bay", i}); });
+    g.addEventListener("blur", () => hideTip("bay", i));
+  }
+}
+
+/* =========================================================
+   6. CARS + MOTION
+   ========================================================= */
+let carSeq = 0;
+/* oriented-box overlap test (separating axis), used so cars never drive into each other */
+function obb(x, y, rot, hw, hl) {
+  const r = rot * Math.PI / 180;
+  return {x, y, hw: hw + 1, hl: hl + 5, h: [Math.sin(r), -Math.cos(r)], w: [Math.cos(r), Math.sin(r)]};
+}
+function obbHit(A, B) {
+  const dx = B.x - A.x, dy = B.y - A.y;
+  for (const a of [A.h, A.w, B.h, B.w]) {
+    const ra = A.hl * Math.abs(a[0] * A.h[0] + a[1] * A.h[1]) + A.hw * Math.abs(a[0] * A.w[0] + a[1] * A.w[1]);
+    const rb = B.hl * Math.abs(a[0] * B.h[0] + a[1] * B.h[1]) + B.hw * Math.abs(a[0] * B.w[0] + a[1] * B.w[1]);
+    if (Math.abs(a[0] * dx + a[1] * dy) > ra + rb) return false;
+  }
+  return true;
+}
+const ahead = (car, ox, oy) => car.mdx * (ox - car.x) + car.mdy * (oy - car.y) > 0;
+/* true if moving `car` to pose (x,y,r) would run into a car ahead of it.
+   All aisle traffic flows one way, so the car behind always waits; back-outs only start when the aisle behind is clear. */
+function blockedAt(car, x, y, r, dx, dy) {
+  const A = obb(x, y, r, car.hw, car.hl);
+  for (const m of S.moving) {
+    const o = m.car;
+    if (o === car || !o.g.parentNode) continue;
+    if (!obbHit(A, obb(o.x, o.y, o.rot, o.hw, o.hl))) continue;
+    if (!(dx * (o.x - car.x) + dy * (o.y - car.y) > 0)) continue;   // other car is behind us: keep going
+    if (!ahead(o, car.x, car.y)) return true;                         // it is not heading at us: we wait
+    if (car.rev !== o.rev) { if (car.rev) return true; continue; }    // head-on: the car reversing out of a bay gives way
+    if (o.id < car.id) return true;                                   // otherwise the older car goes first
+  }
+  return false;
+}
+function makeCar(x, y, rot, info) {
+  const c = CAR_TYPES[info.type] || CAR_TYPES.sedan;
+  const g = svgEl("g", {class: "car"}, carsG);
+  svgEl("path", {class: "beam", d: `M${-c.hw + 8} ${-c.hl} L${-c.hw - 16} ${-c.hl - 130} L${c.hw + 16} ${-c.hl - 130} L${c.hw - 8} ${-c.hl} Z`, fill: "url(#beamG)"}, g);
+  svgEl("rect", {x: -c.hw - 1, y: -c.hl + 3, width: 2 * c.hw + 7, height: 2 * c.hl + 4, rx: 14, fill: "#000", opacity: ".42", filter: "url(#soft)"}, g);
+  const u = svgEl("use", {href: "#car-" + (CAR_TYPES[info.type] ? info.type : "sedan")}, g);
+  u.style.color = info.color;
+  const hg = svgEl("g", {class: "hlg", fill: "#FFF7D1", filter: "url(#glow)"}, g);
+  svgEl("circle", {cx: -c.hw + 10, cy: -c.hl + 3, r: 5}, hg);
+  svgEl("circle", {cx: c.hw - 10, cy: -c.hl + 3, r: 5}, hg);
+  const bk = svgEl("g", {class: "brk", fill: "#FF3030"}, g);
+  svgEl("rect", {x: -c.hw + 2, y: c.hl - 7, width: 16, height: 9, rx: 4, filter: "url(#glow)"}, bk);
+  svgEl("rect", {x: c.hw - 18, y: c.hl - 7, width: 16, height: 9, rx: 4, filter: "url(#glow)"}, bk);
+  svgEl("rect", {x: -c.hw + 5, y: c.hl - 4.5, width: 10, height: 3.5, rx: 1.75, fill: "#FF5252"}, bk);
+  svgEl("rect", {x: c.hw - 15, y: c.hl - 4.5, width: 10, height: 3.5, rx: 1.75, fill: "#FF5252"}, bk);
+  const car = {g, x, y, rot, info, hl: c.hl, hw: c.hw, id: ++carSeq, mdx: 0, mdy: 0, set(x, y, r) {
+    this.x = x; this.y = y; this.rot = r;
+    g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)})`);
+  }};
+  car.set(x, y, rot);
+  return car;
+}
+function removeCar(car) { if (car && car.g.parentNode) car.g.remove(); }
+
+function drive(car, d, ep, {speed = 150, reverse = false, onFrame} = {}) {
+  return new Promise((resolve, reject) => {
+    const p = svgEl("path", {d}, scratch);
+    const L = p.getTotalLength();
+    const dur = Math.max(250, (L / speed) * 1000);
+    let el = RM ? dur : 0, last = null;
+    const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    car.g.classList.add("moving"); car.g.classList.remove("brake");
+    car.rev = reverse;
+    let held = 0;
+    const pose = e => {
+      const k = Math.min(1, e / dur), s = ease(k) * L;
+      const pt = p.getPointAtLength(s);
+      const a = p.getPointAtLength(Math.max(0, s - .6)), b = p.getPointAtLength(Math.min(L, s + .6));
+      let ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90;
+      if (reverse) ang += 180;
+      return {k, x: pt.x, y: pt.y, ang};
+    };
+    const step = now => {
+      if (ep !== S.epoch) { p.remove(); return reject(CANCEL); }
+      if (last === null) last = now;
+      const dt = Math.min(48, now - last) * S.speed; last = now;
+      if (!RM) {
+        const nx = pose(Math.min(dur, el + dt));
+        const dx = nx.x - car.x, dy = nx.y - car.y;
+        if ((dx || dy) && held < 6000 && blockedAt(car, nx.x, nx.y, nx.ang, dx, dy)) {
+          held += dt;                       // wait behind the other car (bounded, so nothing can lock up)
+          car.g.classList.add("brake");
+          return requestAnimationFrame(step);
+        }
+        held = 0;
+        if (dx || dy) { const n = Math.hypot(dx, dy) || 1; car.mdx = dx / n; car.mdy = dy / n; }
+      }
+      el += dt;
+      const {k, x, y, ang} = pose(el);
+      car.set(x, y, ang);
+      car.g.classList.toggle("brake", k > .8 && k < 1);
+      if (onFrame) onFrame(car, k);
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        p.remove();
+        car.g.classList.remove("moving");
+        car.g.classList.add("brake");
+        clearTimeout(car.bt);
+        car.bt = setTimeout(() => { if (!car.g.classList.contains("moving")) car.g.classList.remove("brake"); }, 700 / S.speed);
+        resolve();
+      }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+/* =========================================================
+   7. BARRIERS + SENSOR
+   ========================================================= */
+const arm = $("#barrierArm"), exitArm = $("#exitArm");
+let servoAnim = null;
+function setServo(target, ep, ms = 650) {
+  S.servoTarget = target;
+  return new Promise((resolve, reject) => {
+    const from = S.servo, id = {};
+    let el = 0, last = null;
+    servoAnim = id;
+    const step = now => {
+      if (ep !== S.epoch) return reject(CANCEL);
+      if (servoAnim !== id) return resolve();
+      if (last === null) last = now;
+      el += Math.min(48, now - last) * S.speed; last = now;
+      const k = Math.min(1, el / ms), e = 1 - Math.pow(1 - k, 3);
+      S.servo = from + (target - from) * e;
+      applyServo();
+      if (k < 1 && !RM) requestAnimationFrame(step); else { S.servo = target; applyServo(); render(); resolve(); }
+    };
+    render();
+    requestAnimationFrame(step);
+  });
+}
+function applyServo() {
+  arm.setAttribute("transform", `rotate(${S.servo.toFixed(2)})`);
+  $("#roServo").textContent = Math.round(S.servo) + "°";
+}
+const cone = $("#sensorCone");
+function setDist(cm) {
+  S.dist = cm;
+  cone.classList.toggle("on", cm !== null && cm < 150);
+  $("#roDist").textContent = cm === null ? t("idle") : cm + " " + t("unit");
+  $("#dDist").className = "dot" + (cm === null ? "" : cm <= DETECT_CM ? " route" : " ok");
+}
+function trackSensor(car) {
+  const cm = Math.max(2, Math.round((car.y - car.hl - SENSOR_Y) / PX_PER_CM));
+  setDist(cm <= 400 ? cm : null);
+}
+function sweepDist(from, to, ms, ep) {
+  return new Promise((resolve, reject) => {
+    let el = RM ? ms : 0, last = null;
+    const step = now => {
+      if (ep !== S.epoch) return reject(CANCEL);
+      if (last === null) last = now;
+      el += Math.min(48, now - last) * S.speed; last = now;
+      const k = Math.min(1, el / ms);
+      setDist(Math.round(from + (to - from) * k));
+      if (k < 1) requestAnimationFrame(step); else resolve();
+    };
+    requestAnimationFrame(step);
+  });
+}
+function exitZone(car, inside) {
+  if (inside) S.exitZone.add(car); else S.exitZone.delete(car);
+  const open = S.exitZone.size > 0;
+  exitArm.classList.toggle("open", open);
+  $("#exitLight").setAttribute("fill", open ? "#22C55E" : "#EF4444");
+}
+
+/* =========================================================
+   8. LOG + TOASTS
+   ========================================================= */
+const logEl = $("#log");
+function stamp() {
+  const d = new Date();
+  return `${z2(d.getHours())}:${z2(d.getMinutes())}:${z2(d.getSeconds())}.${String(d.getMilliseconds()).padStart(3, "0")}`;
+}
+function log(tag, key, p, tone) {
+  const e = {ts: stamp(), hub: H().code, tag, key, p: p || {}, tone: tone || ""};
+  S.logs.push(e);
+  if (S.logs.length > 300) { S.logs.shift(); if (logEl.firstChild) logEl.firstChild.remove(); }
+  logEl.appendChild(logLine(e));
+  if ($("#autoscroll").checked) logEl.scrollTop = logEl.scrollHeight;
+}
+function logLine(e) {
+  const s = document.createElement("span");
+  s.className = "ln" + (e.tone ? " t-" + e.tone : "");
+  const ts = document.createElement("span"); ts.className = "ts"; ts.textContent = e.ts + " -> ";
+  const hb = document.createElement("span"); hb.className = "hb"; hb.textContent = e.hub + " ";
+  const tg = document.createElement("span"); tg.className = "tg"; tg.textContent = "[" + e.tag + "] ";
+  const p = Object.assign({}, e.p);
+  if (p.hk) p.h = t(p.hk);
+  s.append(ts, hb, tg, document.createTextNode(t(e.key, p)));
+  return s;
+}
+function rerenderLogs() {
+  logEl.textContent = "";
+  const f = document.createDocumentFragment();
+  S.logs.forEach(e => f.appendChild(logLine(e)));
+  logEl.appendChild(f);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+const TONE_ICON = {ok: "ok", route: "route", occ: "occ", info: "info"};
+function toast(key, p, tone = "info", icon) {
+  const box = $("#toasts");
+  const el = document.createElement("div");
+  el.className = "toast " + tone;
+  el.innerHTML = icoHtml(icon || TONE_ICON[tone] || "info") + "<span></span>";
+  el.lastChild.textContent = t(key, p);
+  box.appendChild(el);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), RM ? 0 : 260); }, 3000);
+}
+
+/* =========================================================
+   9. TOOLTIP + POPOVER
+   ========================================================= */
+const tip = $("#tip");
+let tipSrc = null, tipXY = [0, 0];
+function showTip(html, x, y, src) {
+  if (!HOVER && src && src.viaPointer) return;
+  tip.innerHTML = html; tip.hidden = false; tipSrc = src; placeTip(x, y);
+}
+function placeTip(x, y) {
+  tipXY = [x, y];
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let L = x + 14, T = y + 16;
+  if (L + w > innerWidth - 8) L = x - w - 14;
+  if (T + h > innerHeight - 8) T = y - h - 14;
+  tip.style.left = Math.max(8, L) + "px";
+  tip.style.top = Math.max(8, T) + "px";
+}
+function hideTip(kind, i) {
+  if (!tipSrc) return;
+  if (kind && (tipSrc.kind !== kind || tipSrc.i !== i)) return;
+  tip.hidden = true; tipSrc = null;
+}
+function refreshTip() {
+  if (!tipSrc) return;
+  tip.innerHTML = tipSrc.kind === "bay" ? bayTipHtml(tipSrc.i) : pinTipHtml(tipSrc.i);
+  placeTip(tipXY[0], tipXY[1]);
+}
+const row = (a, b, mono) => `<div class="r"><span>${a}</span><span${mono ? ' class="m"' : ""}>${b}</span></div>`;
+function bayTipHtml(i) {
+  const b = H().bays[i];
+  const st = isOcc(b) ? t("lg.occ") : b.st === "incoming" ? t("lg.res") : t("lg.free");
+  let h = `<b>P${i + 1} · ${st}</b>`;
+  if (b.st === "parked") h += row(t("bt.dur"), fmtDur(Date.now() - b.since), true) + row(t("bt.plate"), b.plate, true) + `<div>${t("bt.click")}</div>`;
+  else if (b.st === "leaving") h += row(t("bt.plate"), b.plate, true) + `<div>${t("bt.leaving")}</div>`;
+  else if (b.st === "incoming") h += row(t("bt.plate"), b.plate, true) + `<div>${t("bt.route")}</div>`;
+  else h += `<div>${t("bt.free")}</div>`;
+  if (i === 5) h += `<div>${t("bt.ev")}</div>`;
+  return h;
+}
+function pinTipHtml(i) {
+  const h = HUBS[i], f = freeOf(h);
+  return `<b>${hubName(h)}</b>` + row(t("tip.free"), `${f}/${N} · ${t("st." + level(f))}`) + row(t("tip.upd"), ago(h.updatedAt)) +
+    `<div>${t(i === S.hub ? "tip.active" : "tip.open")}</div>`;
+}
+
+const pop = $("#carPop");
+let popBay = -1;
+function openPop(i) {
+  const b = H().bays[i];
+  if (!b || b.st !== "parked") return;
+  popBay = i;
+  hideTip();
+  fillPop();
+  pop.hidden = false;
+  positionPop();
+  if (HOVER) $("#popExit").focus({preventScroll: true});
+}
+function fillPop() {
+  if (popBay < 0) return;
+  const b = H().bays[popBay];
+  $("#popTitle").textContent = "P" + (popBay + 1);
+  $("#popPlate").textContent = b.plate;
+  $("#popIn").textContent = fmtClock(b.since);
+  $("#popDur").textContent = fmtDur(Date.now() - b.since);
+}
+function positionPop() {
+  if (popBay < 0) return;
+  if (NARROW()) { pop.style.left = ""; pop.style.top = ""; return; }
+  const area = lotArea.getBoundingClientRect(), r = bayEls[popBay].hit.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.left - area.left + r.width / 2 - pw / 2;
+  left = clamp(left, 8, area.width - pw - 8);
+  let top = r.top - area.top + r.height * .68;
+  if (top + ph > area.height - 8) top = area.height - ph - 8;
+  pop.style.left = left + "px";
+  pop.style.top = Math.max(8, top) + "px";
+}
+function closePop() {
+  if (popBay < 0) return;
+  const i = popBay;
+  popBay = -1; pop.hidden = true;
+  if (document.activeElement && pop.contains(document.activeElement)) bayEls[i].g.focus({preventScroll: true});
+}
+
+/* =========================================================
+   10. RENDER
+   ========================================================= */
+const shown = new Map();
+function animNum(el, to) {
+  const from = shown.has(el) ? shown.get(el) : to;
+  shown.set(el, to);
+  cancelAnimationFrame(el._raf);
+  if (RM || from === to) { el.textContent = to; return; }
+  const t0 = performance.now(), dur = 450;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (k < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+function gateState() {
+  if (S.servo > 1 || S.servoTarget > 0) return S.servo >= 89 ? "open" : "moving";
+  return S.gateLocked ? "locked" : "closed";
+}
+const GATE_DOT = {open: "ok", moving: "route", locked: "occ", closed: ""};
+function drawSpark(h) {
+  const svg = $("#spark");
+  const W = Math.max(60, svg.clientWidth || 110), Hh = 34;
+  svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+  const v = h.hist, n = v.length;
+  if (!n) { svg.innerHTML = ""; return; }
+  const step = (W - 6) / 19;
+  const X = i => W - 3 - (n - 1 - i) * step, Y = p => Hh - 4 - p / 100 * (Hh - 8);
+  let out = `<path d="M3 ${Y(100)}H${W - 3}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 3"/>`;
+  for (let i = 1; i < n; i++) out += `<line x1="${X(i - 1).toFixed(1)}" y1="${Y(v[i - 1]).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(v[i]).toFixed(1)}" stroke="${occColor(v[i])}" stroke-width="2" stroke-linecap="round"/>`;
+  v.forEach((p, i) => { out += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="${i === n - 1 ? 3 : 1.6}" fill="${occColor(p)}"${i === n - 1 ? ' stroke="#fff" stroke-width="1.5"' : ""}/>`; });
+  svg.innerHTML = out;
+  svg.setAttribute("aria-label", `${t("k.spark")}: ${v.join("%, ")}%`);
+}
+function render() {
+  syncHist();
+  const h = H();
+  const free = freeOf(h), occ = occOf(h), lv = level(free), pct = Math.round(occ / N * 100);
+  h.bays.forEach((b, i) => {
+    const el = bayEls[i], o = isOcc(b);
+    const kind = o ? "occ" : b.st === "incoming" ? "route" : "free";
+    if (el.kind !== kind) {
+      el.kind = kind;
+      const s = BAY_STYLE[kind];
+      el.badge.setAttribute("stroke", s.stroke);
+      el.ico.setAttribute("stroke", kind === "route" ? s.text : s.stroke);
+      el.ico.innerHTML = ICON[s.icon];
+      el.lbl.setAttribute("fill", s.text);
+      el.tFree.style.display = kind === "free" ? "" : "none";
+      el.tRes.style.display = kind === "route" ? "" : "none";
+    }
+    el.g.classList.toggle("free", b.st === "free");
+    el.g.classList.toggle("locked", b.st === "incoming" || b.st === "leaving");
+    const st = o ? t("lg.occ") : b.st === "incoming" ? t("lg.res") : t("lg.free");
+    el.g.setAttribute("aria-label", `P${i + 1}: ${st}` + (b.st === "parked" ? ` · ${b.plate}` : ""));
+  });
+  $("#kHub").textContent = hubName(h);
+  animNum($("#kFree"), free);
+  const pill = $("#kPill");
+  pill.className = "pill " + lv;
+  pill.innerHTML = icoHtml(LV_ICON[lv]) + "<span></span>";
+  pill.lastChild.textContent = t("st." + lv);
+  animNum($("#kOcc"), pct);
+  const bar = $("#kOccBar");
+  bar.style.width = pct + "%";
+  bar.style.backgroundColor = occColor(pct);
+  $("#kOccPb").setAttribute("aria-valuenow", pct);
+  animNum($("#kIn"), h.entries);
+  animNum($("#kOut"), h.exits);
+  animNum($("#kQ"), S.queue.length);
+  const gs = gateState();
+  $("#roGate").textContent = t("gate." + gs);
+  $("#dGate").className = "dot " + GATE_DOT[gs];
+  $("#dServo").className = "dot" + (S.servo > 88 ? " ok" : S.servo > 1 ? " route" : "");
+  const gl = $("#gateLight");
+  gl.setAttribute("fill", gs === "open" ? "#22C55E" : gs === "moving" ? "#F59E0B" : "#EF4444");
+  gl.classList.toggle("fast", gs === "moving" || gs === "locked");
+  $("#btnExit").disabled = !h.bays.some(b => b.st === "parked");
+  drawSpark(h);
+  paintSugg();
+  if (popBay >= 0 && h.bays[popBay].st !== "parked") closePop();
+  if (tipSrc && tipSrc.kind === "bay") refreshTip();
+  updateMap();
+}
+function flashStatus() {
+  const c = $("#kPill");
+  c.classList.remove("bump"); void c.offsetWidth; if (!RM) c.classList.add("bump");
+}
+
+/* full-hub suggestion */
+function hav(a, b) {
+  const R = 6371, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+function nearestFree() {
+  const a = H();
+  let best = null, bd = Infinity;
+  HUBS.forEach((h, i) => {
+    if (i === S.hub || !freeOf(h)) return;
+    const d = hav(a, h);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+let suggSig = "", suggTarget = null;
+function paintSugg() {
+  const el = $("#sugg");
+  if (freeOf(H()) > 0) { if (!el.hidden) el.hidden = true; suggSig = ""; return; }
+  const n = nearestFree();
+  if (el.hidden) {
+    el.hidden = false;
+    if (!RM) { el.classList.remove("in"); void el.offsetWidth; el.classList.add("in"); }
+  }
+  const sig = lang + S.hub + "|" + n + "|" + (n != null ? freeOf(HUBS[n]) : "");
+  if (sig === suggSig) return;
+  suggSig = sig; suggTarget = n;
+  $("#suggText").textContent = n == null ? t("sugg.none") : t("sugg.full", {h: hubName(HUBS[n]), f: freeOf(HUBS[n])});
+  $("#suggGo").hidden = n == null;
+}
+
+/* =========================================================
+   11. MAP — Leaflet tiles (CARTO → OSM) or built-in schematic
+   ========================================================= */
+let map = null, mapMode = "init";
+const mapBox = $("#mapBox"), pinsBox = $("#pins"), pinLines = $("#pinLines"), schem = $("#schem");
+const pinEls = [];
+let mapSig = "", SP = null;
+const ATTR_CARTO = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+function buildPins() {
+  HUBS.forEach((h, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pin";
+    b.addEventListener("click", e => { e.stopPropagation(); activateHub(i); });
+    b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showTip(pinTipHtml(i), e.clientX, e.clientY, {kind: "pin", i}); });
+    b.addEventListener("mousemove", e => { if (tipSrc && tipSrc.kind === "pin" && tipSrc.i === i) placeTip(e.clientX, e.clientY); });
+    b.addEventListener("pointerleave", () => hideTip("pin", i));
+    b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; const r = b.getBoundingClientRect(); showTip(pinTipHtml(i), r.right, r.top, {kind: "pin", i}); });
+    b.addEventListener("blur", () => hideTip("pin", i));
+    pinsBox.appendChild(b);
+    pinEls.push(b);
+  });
+}
+function paintPins() {
+  pinEls.forEach((b, i) => {
+    const h = HUBS[i], f = freeOf(h), lv = level(f);
+    b.className = "pin " + lv + (i === S.hub ? " act" : "") + (b._off ? " off" : "");
+    b.innerHTML = icoHtml(LV_ICON[lv]) + `<span>${f}/${N}</span><i class="tail"></i>`;
+    b.setAttribute("aria-label", `${hubName(h)}: ${f}/${N} · ${t("st." + lv)}`);
+    b.setAttribute("aria-pressed", String(i === S.hub));
+  });
+  layoutPins();
+}
+function computeSchemProj() {
+  const W = mapBox.clientWidth, Hh = mapBox.clientHeight;
+  const k = Math.cos(40.381 * Math.PI / 180);
+  const xs = HUBS.map(h => h.lng * k), ys = HUBS.map(h => -h.lat);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const padX = Math.min(90, W * .2), padT = 60, padB = 46;
+  const s = Math.min((W - 2 * padX) / (maxX - minX), (Hh - padT - padB) / (maxY - minY));
+  SP = {s, k, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, ox: W / 2, oy: padT + (Hh - padT - padB) / 2, W, H: Hh};
+}
+const sproj = (lat, lng) => ({x: SP.ox + (lng * SP.k - SP.cx) * SP.s, y: SP.oy + (-lat - SP.cy) * SP.s});
+function project(h) {
+  if (mapMode !== "tiles" || !map) { if (!SP) computeSchemProj(); return sproj(h.lat, h.lng); }
+  const p = map.latLngToContainerPoint([h.lat, h.lng]);
+  return {x: p.x, y: p.y};
+}
+const AVENUES = [
+  {pts: [[40.3790, 49.778], [40.3772, 49.795], [40.3756, 49.812], [40.3740, 49.8195], [40.3722, 49.836], [40.3702, 49.856]], label: "road.cavid", lab: [[40.3763, 49.8045], [40.3757, 49.8118]]},
+  {pts: [[40.3985, 49.780], [40.3935, 49.792], [40.3889, 49.8025], [40.3846, 49.8150], [40.3803, 49.8275], [40.3785, 49.836], [40.3760, 49.856]], label: "road.insh", lab: [[40.3878, 49.8058], [40.3851, 49.8136]]},
+  {pts: [[40.3960, 49.8158], [40.3830, 49.8150], [40.3690, 49.8142]]},
+  {pts: [[40.3960, 49.8262], [40.3810, 49.8268], [40.3690, 49.8270]]},
+  {pts: [[40.3900, 49.7900], [40.3800, 49.8000], [40.3700, 49.8060]]}
+];
+const PARKS = [[40.3862, 49.8075, 40.3832, 49.8118], [40.3782, 49.8205, 40.3766, 49.8243], [40.3728, 49.8062, 40.3712, 49.8102], [40.3925, 49.8180, 40.3905, 49.8225]];
+function drawSchem() {
+  computeSchemProj();
+  const {W, H: Hh} = SP;
+  const pp = ([la, ln]) => { const p = sproj(la, ln); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; };
+  let o = `<rect width="${W}" height="${Hh}" fill="#F1F5F9"/>`;
+  // city blocks separated by thinner secondary streets
+  seed = 5;
+  const bw = 58, bh = 50;
+  let blocks = "", streets = "";
+  for (let r = 0, y = -20; y < Hh + bh; y += bh, r++) {
+    const off = (r % 2) * 14;
+    for (let x = -24 + off; x < W + bw; x += bw) {
+      const sx = srand() * 6, sy = srand() * 5;
+      blocks += `<rect x="${(x + 5).toFixed(1)}" y="${(y + 5).toFixed(1)}" width="${(bw - 11 - sx).toFixed(1)}" height="${(bh - 11 - sy).toFixed(1)}" rx="4"/>`;
+      if (r % 2 === 0) streets += `M${(x - 1).toFixed(1)} ${y}V${y + bh}`;
+    }
+    streets += `M0 ${(y - 1).toFixed(1)}H${W}`;
+  }
+  o += `<g fill="#E9EEF5">${blocks}</g>`;
+  o += `<path d="${streets}" stroke="#E2E8F0" stroke-width="6" fill="none"/><path d="${streets}" stroke="#FFFFFF" stroke-width="3.5" fill="none"/>`;
+  // parks
+  PARKS.forEach(([a, b, c, d]) => {
+    const p1 = sproj(a, b), p2 = sproj(c, d);
+    o += `<rect x="${Math.min(p1.x, p2.x).toFixed(1)}" y="${Math.min(p1.y, p2.y).toFixed(1)}" width="${Math.abs(p2.x - p1.x).toFixed(1)}" height="${Math.abs(p2.y - p1.y).toFixed(1)}" rx="8" fill="#DCFCE7" stroke="#BBF7D0" stroke-width="1.5"/>`;
+  });
+  // avenues: casing then fill
+  const d = AVENUES.map(a => "M" + a.pts.map(pp).join(" L"));
+  o += `<g fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+  d.forEach((p, i) => { o += `<path d="${p}" stroke="#E2E8F0" stroke-width="${i < 2 ? 15 : 11}"/>`; });
+  d.forEach((p, i) => { o += `<path d="${p}" stroke="#FFFFFF" stroke-width="${i < 2 ? 11 : 7}"/>`; });
+  o += `</g>`;
+  // labels on main avenues near the hubs (horizontal-ish, never upside down)
+  AVENUES.forEach(a => {
+    if (!a.lab) return;
+    const p1 = sproj(a.lab[0][0], a.lab[0][1]), p2 = sproj(a.lab[1][0], a.lab[1][1]);
+    let ang = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+    if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+    const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+    o += `<text transform="translate(${mx.toFixed(1)} ${my.toFixed(1)}) rotate(${ang.toFixed(1)})" text-anchor="middle" dy="4" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#64748B" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">${t(a.label)}</text>`;
+  });
+  schem.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+  schem.innerHTML = o;
+}
+function showSchem() {
+  if (mapMode === "schem") return;
+  mapMode = "schem";
+  $("#map").style.visibility = "hidden";
+  schem.removeAttribute("hidden");
+  $("#schemBadge").hidden = false;
+  drawSchem();
+  layoutPins();
+}
+function showTiles() {
+  if (mapMode === "tiles") return;
+  mapMode = "tiles";
+  $("#map").style.visibility = "";
+  schem.setAttribute("hidden", "");
+  $("#schemBadge").hidden = true;
+  layoutPins();
+}
+function fitHubs() {
+  if (!map) return;
+  map.fitBounds(L.latLngBounds(HUBS.map(h => [h.lat, h.lng])), {paddingTopLeft: [70, 70], paddingBottomRight: [70, 40], maxZoom: 15, animate: false});
+}
+function initMap() {
+  buildPins();
+  if (!window.L) { showSchem(); return; }
+  try {
+    map = L.map($("#map"), {zoomControl: true, attributionControl: true, zoomSnap: .25, dragging: !L.Browser.mobile, tap: false, scrollWheelZoom: !L.Browser.mobile}).setView([40.3802, 49.8150], 14);
+  } catch (e) { map = null; showSchem(); return; }
+  fitHubs();
+  let stage = 0, errs = 0, okAny = false;
+  const onLoad = () => { okAny = true; showTiles(); };
+  const carto = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {maxZoom: 20, subdomains: "abcd", attribution: ATTR_CARTO});
+  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: ATTR_OSM});
+  carto.on("tileload", onLoad).on("tileerror", () => {
+    if (okAny || stage !== 0) return;
+    if (++errs >= 2) { stage = 1; errs = 0; map.removeLayer(carto); osm.addTo(map); }
+  });
+  osm.on("tileload", onLoad).on("tileerror", () => {
+    if (okAny || stage !== 1) return;
+    if (++errs >= 2) { stage = 2; showSchem(); }
+  });
+  carto.addTo(map);
+  setTimeout(() => { if (!okAny) showSchem(); }, 3000);
+  map.on("move zoom viewreset resize zoomend moveend", layoutPins);
+  map._fitHubs = fitHubs;
+}
+let roT;
+if (window.ResizeObserver) new ResizeObserver(() => {
+  clearTimeout(roT);
+  roT = setTimeout(() => {
+    if (map) { map.invalidateSize(); fitHubs(); }
+    if (mapMode === "schem") drawSchem(); else SP = null;
+    layoutPins();
+    positionPop();
+  }, 120);
+}).observe(mapBox);
+
+function layoutPins() {
+  if (!pinEls.length) return;
+  const W = mapBox.clientWidth, Hh = mapBox.clientHeight;
+  if (mapMode !== "tiles" && (!SP || SP.W !== W || SP.H !== Hh)) computeSchemProj();
+  const anchors = HUBS.map(project);
+  const order = [S.hub].concat(HUBS.map((_, i) => i).filter(i => i !== S.hub));
+  const placed = [];
+  const box = mapBox.getBoundingClientRect();
+  const obst = mapMode === "tiles" ? [".leaflet-control-zoom", ".leaflet-control-attribution"] : ["#schemBadge"];
+  obst.forEach(sel => {
+    const e = mapBox.querySelector(sel);
+    if (!e || e.hidden) return;
+    const r = e.getBoundingClientRect();
+    if (r.width) placed.push({l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top});
+  });
+  let lines = "";
+  order.forEach(i => {
+    const b = pinEls[i], a = anchors[i];
+    const inView = a.x > -20 && a.x < W + 20 && a.y > -20 && a.y < Hh + 20;
+    b.style.visibility = inView ? "" : "hidden";
+    if (!inView) return;
+    const w = b.offsetWidth, h = b.offsetHeight;
+    const cands = [[0, -(h / 2 + 8)], [0, h / 2 + 14], [w / 2 + 18, 0], [-(w / 2 + 18), 0],
+      [w / 2 + 12, -(h / 2 + 24)], [-(w / 2 + 12), -(h / 2 + 24)], [w / 2 + 12, h / 2 + 20], [-(w / 2 + 12), h / 2 + 20],
+      [0, -(h / 2 + 48)], [0, h / 2 + 48]];
+    let best = null, bestScore = Infinity;
+    for (let c = 0; c < cands.length; c++) {
+      const cx = a.x + cands[c][0], cy = a.y + cands[c][1];
+      const r = {l: cx - w / 2 - 4, r: cx + w / 2 + 4, t: cy - h / 2 - 4, b: cy + h / 2 + 4};
+      let ov = 0;
+      placed.forEach(p => { ov += Math.max(0, Math.min(r.r, p.r) - Math.max(r.l, p.l)) * Math.max(0, Math.min(r.b, p.b) - Math.max(r.t, p.t)); });
+      anchors.forEach((q, j) => { if (j !== i && q.x > r.l - 6 && q.x < r.r + 6 && q.y > r.t - 6 && q.y < r.b + 6) ov += 300; });
+      const out = (r.l < 2 || r.r > W - 2 || r.t < 2 || r.b > Hh - 2) ? 1 : 0;
+      const score = ov * 10 + out * 900 + c;
+      if (score < bestScore) { bestScore = score; best = {cx, cy, r, c}; }
+      if (!ov && !out) break;
+    }
+    placed.push(best.r);
+    b._off = best.c !== 0;
+    b.classList.toggle("off", b._off);
+    b.style.transform = `translate(${(best.cx - w / 2).toFixed(1)}px,${(best.cy - h / 2).toFixed(1)}px)`;
+    b._rect = best.r;
+    const col = LV_COLOR[level(freeOf(HUBS[i]))];
+    if (b._off) {
+      const ex = clamp(a.x, best.r.l + 6, best.r.r - 6), ey = clamp(a.y, best.r.t + 6, best.r.b - 6);
+      lines += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${i === S.hub ? "#2F5BEA" : "#475569"}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+    lines += `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${b._off ? 4.5 : 3}" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  });
+  pinLines.innerHTML = lines;
+}
+function updateMap(force) {
+  const sig = lang + S.hub + HUBS.map(h => h.bays.map(b => b.st[0]).join("")).join(",");
+  if (!force && sig === mapSig) return;
+  mapSig = sig;
+  const list = $("#hubList");
+  list.textContent = "";
+  let tf = 0;
+  HUBS.forEach((h, i) => {
+    const f = freeOf(h), lv = level(f); tf += f;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hub";
+    b.setAttribute("aria-pressed", String(i === S.hub));
+    b.innerHTML = `<span class="hn"></span><span class="hf"><span class="s-${lv}">${icoHtml(LV_ICON[lv])}</span>${f}/${N}</span>`;
+    b.querySelector(".hn").textContent = hubName(h);
+    b.setAttribute("aria-label", `${hubName(h)}: ${f}/${N} · ${t("st." + lv)}`);
+    b.addEventListener("click", () => activateHub(i));
+    list.appendChild(b);
+  });
+  $("#cityTotal").textContent = t("map.total", {f: tf, n: HUBS.length * N});
+  paintPins();
+  if (tipSrc && tipSrc.kind === "pin") refreshTip();
+}
+function activateHub(i) {
+  if (i !== S.hub) switchHub(i);
+  if (map && mapMode === "tiles") {
+    const h = HUBS[i];
+    if (RM) map.setView([h.lat, h.lng], map.getZoom(), {animate: false});
+    else map.flyTo([h.lat, h.lng], map.getZoom(), {duration: .8});
+  }
+}
+
+/* =========================================================
+   12. FLOWS
+   ========================================================= */
+function track(car, kind) { const m = {car, kind}; S.moving.add(m); return m; }
+
+function bayClick(i, user) {
+  const b = H().bays[i];
+  if (b.st === "free") {
+    log("CTRL", "log.send", {n: i + 1}, "");
+    requestEntry(i, {user});
+  } else if (b.st === "parked") {
+    if (user) openPop(i); else runExit(i);
+  } else {
+    log("CTRL", "log.busy", {n: i + 1}, "warn");
+    if (user) toast("t.busy", {n: i + 1}, "route");
+  }
+}
+function pickBay() {
+  const bays = H().bays;
+  for (let i = 0; i < N; i++) if (bays[i].st === "free") return i;
+  return -1;
+}
+function requestEntry(target, o = {}) {
+  const h = H();
+  if (target != null) {
+    Object.assign(h.bays[target], newCar(), {st: "incoming"});
+    if (o.user) toast("t.res", {n: target + 1}, "route");
+  }
+  if (S.gateBusy) {
+    if (S.queue.length >= MAX_QUEUE) {
+      if (target != null) h.bays[target].st = "free";
+      log("GATE", "log.qfull", null, "warn");
+      if (o.user) toast("t.qfull", null, "occ", "warn");
+      render(); return;
+    }
+    S.queue.push({target: target == null ? null : target, o});
+    log("GATE", "log.queued", {q: S.queue.length}, "warn");
+    if (o.user && target == null) toast("t.queued", null, "route");
+    render();
+    return;
+  }
+  render();
+  runEntry(target == null ? null : target, o);
+}
+function nextInQueue() {
+  if (S.queue.length && !S.gateBusy) { const q = S.queue.shift(); render(); runEntry(q.target, q.o); }
+}
+async function runEntry(target, o = {}) {
+  const ep = S.epoch, h = H();
+  S.gateBusy = true;
+  const info = target != null ? {color: h.bays[target].color, type: h.bays[target].type, plate: h.bays[target].plate} : newCar();
+  const car = makeCar(ENTRY_X, SPAWN_Y, 0, info);
+  const stopY = GATE_FRONT + car.hl;
+  car.prePass = true;                    // still outside the barrier: does not block back-outs
+  const mv = track(car, "in");
+  try {
+    await drive(car, `M${ENTRY_X} ${SPAWN_Y} L${ENTRY_X} ${stopY}`, ep, {speed: 170, onFrame: trackSensor});
+    trackSensor(car);
+    await wait(300, ep);
+    const dist = S.dist;
+    if (target == null) {
+      target = pickBay();
+      if (target < 0) {
+        S.gateLocked = true;
+        log("ENTRY_SENSOR", "log.full", {d: dist}, "bad");
+        if (o.user || S.demo) toast("t.full", null, "occ");
+        render(); flashStatus();
+        await wait(1500, ep);
+        log("GATE", "log.turn", null, "warn");
+        await drive(car, `M${ENTRY_X} ${stopY} L${ENTRY_X} ${SPAWN_Y}`, ep, {speed: 150, reverse: true, onFrame: trackSensor});
+        removeCar(car); S.moving.delete(mv); setDist(null);
+        S.gateLocked = false; S.gateBusy = false;
+        render(); nextInQueue();
+        return;
+      }
+      Object.assign(h.bays[target], info, {st: "incoming"});
+      render();
+    }
+    car.target = BAY_X(target);
+    while (S.holdGate > 0 || S.backing) await wait(150, ep);     // a car is backing out: let it go first
+    car.prePass = false;
+    log("ENTRY_SENSOR", "log.open", {d: dist, f: available()}, "ok");
+    log("CTRL", "log.assign", {n: target + 1}, "");
+    await setServo(90, ep);
+    const bx = BAY_X(target);
+    const path = `M${ENTRY_X} ${stopY} L${ENTRY_X} ${LANE_IN + 60} Q${ENTRY_X} ${LANE_IN} ${ENTRY_X + 60} ${LANE_IN} ` +
+                 `L${bx - 70} ${LANE_IN} Q${bx} ${LANE_IN} ${bx} ${LANE_IN - 70} L${bx} ${PARK_Y}`;
+    let released = false;
+    await drive(car, path, ep, {speed: 160, onFrame: c => {
+      if (!released && c.y > 420) trackSensor(c);
+      if (!released && c.y + c.hl < 470) {
+        released = true;
+        setDist(null);
+        setServo(0, ep).then(() => {
+          log("GATE", "log.close", {f: available()}, "");
+          S.gateBusy = false; render(); nextInQueue();
+        }).catch(() => {});
+      }
+    }});
+    S.moving.delete(mv);
+    const b = h.bays[target];
+    Object.assign(b, info, {st: "parked", since: Date.now()});
+    S.parked[target] = car;
+    h.entries++;
+    log("IR_P" + (target + 1), "log.irOcc", {f: available()}, "bad");
+    if (o.user) toast("t.parked", {n: target + 1}, "ok");
+    render();
+  } catch (err) {
+    S.moving.delete(mv);
+    if (err !== CANCEL) console.error(err);
+  }
+}
+function parkedIdx() {
+  const c = [];
+  H().bays.forEach((b, i) => { if (b.st === "parked") c.push(i); });
+  return c;
+}
+function requestExit(o = {}) {
+  const c = parkedIdx();
+  if (!c.length) { log("CTRL", "log.noCars", null, "warn"); if (o.user) toast("t.noCars", null, "route", "info"); return; }
+  runExit(rand(c), o);
+}
+/* exit cars never touch the entry gate; they only yield briefly
+   to a car physically crossing their back-out point (bounded wait) */
+function crossingBusy(bx, self) {
+  for (const m of S.moving) {
+    if (m === self) continue;
+    const c = m.car, {x, y} = c;
+    if (c.prePass) continue;
+    if (y > 250 && y < 450 && x > bx - 210 && x < bx + 100) return true;            // in our back-out area
+    if (y > 372 && y < 455 && x < bx + 100) return true;                             // on the exit lane behind us: it will pass
+    if (m.kind === "in" && y > 250 && x < bx + 100 && (c.target == null || c.target >= bx - 130)) return true;  // entering car that drives past us
+  }
+  return false;
+}
+async function runExit(i, o = {}) {
+  const ep = S.epoch, h = H(), b = h.bays[i];
+  if (b.st !== "parked") return;
+  let car = S.parked[i];
+  if (!car) car = makeCar(BAY_X(i), PARK_Y, 0, b);
+  S.parked[i] = null;
+  b.st = "leaving";
+  if (popBay === i) closePop();
+  render();
+  const mv = track(car, "out");
+  try {
+    const bx = BAY_X(i);
+    let waited = 0, holding = false;
+    try {
+      for (;;) {
+        if (!(S.backing && S.backing !== mv) && !crossingBusy(bx, mv)) break;
+        if (waited > 1200 && !holding) { holding = true; S.holdGate++; }   // busy aisle: keep new cars at the gate until we are out
+        await new Promise(r => setTimeout(r, 100));
+        guard(ep);
+        waited += 100 * S.speed;
+      }
+    } finally { if (holding) S.holdGate--; }
+    S.backing = mv;                         // one back-out at a time
+    log("CTRL", "log.depart", {n: i + 1}, "");
+    let cleared = false;
+    await drive(car, `M${bx} ${PARK_Y} L${bx} ${LANE_OUT - 42} Q${bx} ${LANE_OUT} ${bx - 42} ${LANE_OUT}`, ep, {speed: 100, reverse: true, onFrame: c => {
+      if (!cleared && c.y > 250) {
+        cleared = true;
+        b.st = "free"; h.exits++;
+        log("IR_P" + (i + 1), "log.irFree", {f: available()}, "ok");
+        if (o.user) toast("t.exit", {n: i + 1}, "ok", "out");
+        render();
+      }
+    }});
+    if (S.backing === mv) S.backing = null;
+    await wait(150, ep);
+    let beam = false, inZone = false;
+    await drive(car, `M${bx - 42} ${LANE_OUT} L${EXIT_X - 60} ${LANE_OUT} Q${EXIT_X} ${LANE_OUT} ${EXIT_X} ${LANE_OUT + 60} L${EXIT_X} ${SPAWN_Y}`, ep, {speed: 175, onFrame: c => {
+      if (!inZone && (c.x > 720 || c.y > LANE_OUT + 10) && c.y - c.hl < 490) { inZone = true; exitZone(car, true); }
+      if (inZone && c.y - c.hl > 492) { inZone = false; exitZone(car, false); }
+      if (!beam && c.y + c.hl > 444) {
+        beam = true;
+        const el = $("#exitBeam");
+        el.classList.add("cut");
+        setTimeout(() => el.classList.remove("cut"), 900);
+        log("EXIT_SENSOR", "log.exitBeam", null, "");
+      }
+    }});
+    exitZone(car, false);
+    removeCar(car);
+    S.moving.delete(mv);
+    render();
+  } catch (err) {
+    S.moving.delete(mv);
+    if (S.backing === mv) S.backing = null;
+    if (err !== CANCEL) console.error(err);
+  }
+}
+/* manual sensor / barrier test */
+async function gateTest() {
+  if (S.gateBusy) { log("ENTRY_SENSOR", "log.testBusy", null, "warn"); return; }
+  const ep = S.epoch;
+  S.gateBusy = true;
+  try {
+    await sweepDist(140, 9, 900, ep);
+    if (available() > 0) {
+      log("ENTRY_SENSOR", "log.test", {d: 9}, "ok");
+      await setServo(90, ep);
+      await wait(1100, ep);
+      await sweepDist(9, 80, 600, ep);
+      setDist(null);
+      await setServo(0, ep);
+      log("GATE", "log.close", {f: available()}, "");
+    } else {
+      S.gateLocked = true;
+      log("ENTRY_SENSOR", "log.testFull", {d: 9}, "bad");
+      render(); flashStatus();
+      await wait(1300, ep);
+      setDist(null);
+      S.gateLocked = false;
+    }
+    S.gateBusy = false;
+    render(); nextInQueue();
+  } catch (err) { if (err !== CANCEL) console.error(err); }
+}
+
+/* =========================================================
+   13. HUB SWITCH / RESET / AUTO / SPEED / DEMO / NIGHT
+   ========================================================= */
+function stopMotion() {
+  S.epoch++;
+  const h = H();
+  h.bays.forEach(b => {
+    if (b.st === "incoming") { b.st = "parked"; b.since = Date.now(); h.entries++; }
+    else if (b.st === "leaving") { b.st = "free"; h.exits++; }
+  });
+  S.queue = []; S.gateBusy = false; S.gateLocked = false;
+  servoAnim = null; S.servo = 0; S.servoTarget = 0; applyServo();
+  S.moving.clear(); S.backing = null; S.holdGate = 0;
+  S.exitZone.clear(); exitZone(null, false);
+  S.parked = Array(N).fill(null);
+  carsG.textContent = ""; scratch.textContent = "";
+  setDist(null);
+  $("#exitBeam").classList.remove("cut");
+  closePop();
+}
+function drawParked() {
+  H().bays.forEach((b, i) => { if (isOcc(b)) S.parked[i] = makeCar(BAY_X(i), PARK_Y, 0, b); });
+}
+function paintHubHeader() {
+  const h = H();
+  $("#simTitle").textContent = t("sim.title", {h: hubName(h)});
+  $("#svgHub").textContent = hubName(h);
+}
+function switchHub(i) {
+  if (i === S.hub) return;
+  stopMotion();
+  S.hub = i;
+  drawParked();
+  paintHubHeader();
+  if (!RM) { lot.classList.remove("xfade"); void lotArea.offsetWidth; lot.classList.add("xfade"); }
+  log("SYSTEM", "log.hub", {hk: H().key, f: available()}, "");
+  render();
+}
+function resetHub() {
+  stopMotion();
+  const h = H();
+  h.bays.forEach(b => { b.st = "free"; });
+  h.entries = 0; h.exits = 0;
+  log("SYSTEM", "log.reset", null, "");
+  render();
+}
+function reset() {
+  if (S.demo) endDemo(false);
+  setAuto(false);
+  resetHub();
+}
+function backgroundTraffic() {
+  const others = HUBS.filter((_, i) => i !== S.hub);
+  const h = rand(others);
+  const free = h.bays.map((b, i) => b.st === "free" ? i : -1).filter(i => i >= 0);
+  const parked = h.bays.map((b, i) => b.st === "parked" ? i : -1).filter(i => i >= 0);
+  const pEnter = parked.length ? 0.75 - 0.55 * (parked.length / N) : 1;
+  if (free.length && Math.random() < pEnter) {
+    Object.assign(h.bays[rand(free)], newCar(), {st: "parked", since: Date.now()}); h.entries++;
+  } else if (parked.length) {
+    h.bays[rand(parked)].st = "free"; h.exits++;
+  }
+  syncHist();
+  updateMap();
+}
+function scheduleAuto() {
+  clearTimeout(S.autoTimer);
+  if (!S.auto) return;
+  S.autoTimer = setTimeout(() => {
+    if (!S.auto) return;
+    const h = H();
+    const occ = occOf(h);
+    const parked = h.bays.some(b => b.st === "parked");
+    let pEnter = 0.75 - 0.55 * (occ / N);
+    if (S.queue.length >= 2) pEnter = 0;
+    if (!parked) pEnter = 1;
+    if (Math.random() < pEnter) requestEntry(null); else requestExit();
+    if (Math.random() < 0.7) backgroundTraffic();
+    scheduleAuto();
+  }, (1500 + Math.random() * 1500) / S.speed);
+}
+function setAuto(on) {
+  if (S.auto === on) { paintAutoLabel(); return; }
+  if (on && S.demo) endDemo(false);
+  S.auto = on;
+  $("#btnAuto").setAttribute("aria-pressed", String(on));
+  paintAutoLabel();
+  log("AUTO", on ? "log.autoOn" : "log.autoOff", null, "");
+  if (on) { requestEntry(null); scheduleAuto(); } else clearTimeout(S.autoTimer);
+}
+function paintAutoLabel() { $("#autoLabel").textContent = t(S.auto ? "btn.autoStop" : "btn.autoStart"); }
+function setSpeed(x) {
+  if (S.speed === x) return;
+  S.speed = x;
+  document.querySelectorAll(".spd button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.speed === x)));
+  exitArm.style.transitionDuration = (0.5 / x) + "s";
+  log("CTRL", "log.speed", {x}, "");
+  if (S.auto) scheduleAuto();
+}
+function paintDemo() {
+  const b = $("#btnDemo");
+  b.setAttribute("aria-pressed", String(!!S.demo));
+  b.querySelector("svg").innerHTML = ICON[S.demo ? "stop" : "play"];
+  $("#demoLabel").textContent = t(S.demo ? "btn.demoStop" : "btn.demo");
+}
+function endDemo(done) {
+  if (!S.demo) return;
+  S.demo = null;
+  if (S.speed === 2 && S.demoPrev !== 2) setSpeed(S.demoPrev);
+  paintDemo();
+  log("DEMO", "log.demoOff", null, "");
+  if (done) toast("t.demoEnd", null, "ok");
+}
+async function runDemo() {
+  if (S.demo) { endDemo(false); return; }
+  setAuto(false);
+  S.demoPrev = S.speed;
+  resetHub();
+  const tok = {};
+  S.demo = tok;
+  const ep = S.epoch;
+  paintDemo();
+  setSpeed(2);
+  log("DEMO", "log.demoOn", null, "");
+  toast("t.demoStart", null, "info", "play");
+  const alive = () => { if (S.demo !== tok || ep !== S.epoch) throw CANCEL; };
+  try {
+    await wait(400, ep); alive();
+    for (let k = 0; k < N; k++) {
+      while (S.queue.length >= 3) { await wait(200, ep); alive(); }
+      requestEntry(null);
+      await wait(900, ep); alive();
+    }
+    let w = 0;
+    while (H().bays.some(b => b.st !== "parked") && w < 40000) { await wait(250, ep); alive(); w += 250; }
+    await wait(800, ep); alive();
+    requestEntry(null, {user: true});
+    await wait(8000, ep); alive();
+    for (let k = 0; k < 3; k++) {
+      const c = parkedIdx();
+      if (c.length) runExit(rand(c), {user: true});
+      await wait(3200, ep); alive();
+    }
+    await wait(5000, ep); alive();
+    endDemo(true);
+  } catch (e) {
+    if (e !== CANCEL) console.error(e);
+    if (S.demo === tok) endDemo(false);
+  }
+}
+function toggleNight(force) {
+  S.night = force == null ? !S.night : !!force;
+  lot.classList.toggle("night", S.night);
+  $("#btnNight").setAttribute("aria-pressed", String(S.night));
+}
+const helpPop = $("#helpPop"), btnHelp = $("#btnHelp");
+function toggleHelp(force) {
+  const open = force == null ? helpPop.hidden : !!force;
+  helpPop.hidden = !open;
+  btnHelp.setAttribute("aria-expanded", String(open));
+}
+
+/* =========================================================
+   14. I18N APPLY
+   ========================================================= */
+function applyLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  $("#svgEntry").textContent = t("svg.entry");
+  $("#svgExit").textContent = t("svg.exit");
+  $("#lotTitle").textContent = t("lot.title");
+  $("#gateHitTitle").textContent = t("gate.test");
+  $("#gateHit").setAttribute("aria-label", t("gate.test"));
+  $("#copyLabel").textContent = t("code.copy");
+  btnHelp.setAttribute("aria-label", t("help.btn")); btnHelp.title = t("help.btn");
+  $("#popClose").setAttribute("aria-label", t("pop.close"));
+  document.title = t("doc.title");
+  $("#codeMeta").textContent = t("code.meta", {n: SRC.trimEnd().split("\n").length});
+  $("#legend").innerHTML = `<span><span class="ok">${icoHtml("ok")}</span>${t("lg.free")}</span><span><span class="route">${icoHtml("route")}</span>${t("lg.res")}</span><span><span class="occ">${icoHtml("occ")}</span>${t("lg.occ")}</span>`;
+  const zi = document.querySelector(".leaflet-control-zoom-in"), zo = document.querySelector(".leaflet-control-zoom-out");
+  if (zi) { zi.title = t("zoom.in"); zi.setAttribute("aria-label", t("zoom.in")); }
+  if (zo) { zo.title = t("zoom.out"); zo.setAttribute("aria-label", t("zoom.out")); }
+  setDist(S.dist);
+  paintAutoLabel(); paintHubHeader(); paintDemo();
+  if (mapMode === "schem") drawSchem();
+  suggSig = "";
+  fillPop();
+  render(); updateMap(true); rerenderLogs();
+  refreshTip();
+}
+
+/* =========================================================
+   15. CODE VIEW
+   ========================================================= */
+const SRC = $("#inoSource").textContent.replace(/^\n/, "").replace(/\s+$/, "") + "\n";
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function highlight(src) {
+  const re = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(#\s*\w+(?:\s*<[^>\n]+>)?)|\b(const|bool|int|int8_t|int16_t|uint8_t|uint16_t|uint32_t|unsigned|long|void|return|if|else|for|while|continue|true|false)\b|\b(\d+(?:UL|U|L)?)\b|\b(setup|loop|pinMode|digitalWrite|digitalRead|pulseIn|delayMicroseconds|delay|millis|F)\b(?=\s*\()/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? "tk-c" : m[2] ? "tk-s" : m[3] ? "tk-p" : m[4] ? "tk-k" : m[5] ? "tk-n" : "tk-f";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  out += esc(src.slice(last));
+  let open = null;
+  return out.split("\n").map(line => {
+    let l = (open ? `<span class="${open}">` : "") + line;
+    const opens = l.match(/<span class="[^"]+">/g) || [];
+    const closes = (l.match(/<\/span>/g) || []).length;
+    if (opens.length > closes) { open = opens[opens.length - 1].match(/class="([^"]+)"/)[1]; l += "</span>"; }
+    else open = null;
+    return `<span class="cl">${l || " "}</span>`;
+  }).join("");
+}
+$("#codeView").innerHTML = highlight(SRC.trimEnd());
+function copyText(txt) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt);
+  return new Promise((res, rej) => {
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); }
+    ta.remove();
+  });
+}
+let copyTimer;
+$("#btnCopy").addEventListener("click", () => {
+  copyText(SRC).then(() => {
+    $("#copyLabel").textContent = t("code.copied");
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => { $("#copyLabel").textContent = t("code.copy"); }, 1800);
+  }).catch(() => {
+    const r = document.createRange(); r.selectNodeContents($("#codeView"));
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
+});
+$("#btnDl").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([SRC], {type: "text/plain"}));
+  a.download = "koramex_parking.ino";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+
+/* =========================================================
+   16. WIRING
+   ========================================================= */
+$("#btnEnter").addEventListener("click", () => requestEntry(null, {user: true}));
+$("#btnExit").addEventListener("click", () => requestExit({user: true}));
+$("#btnAuto").addEventListener("click", () => setAuto(!S.auto));
+$("#btnDemo").addEventListener("click", runDemo);
+$("#btnNight").addEventListener("click", () => toggleNight());
+$("#btnReset").addEventListener("click", reset);
+$("#btnClear").addEventListener("click", () => { S.logs = []; logEl.textContent = ""; log("SYSTEM", "log.clear", null, ""); });
+$("#btnExport").addEventListener("click", () => {
+  const txt = [...logEl.querySelectorAll(".ln")].map(l => l.textContent).join("\n") + "\n";
+  const d = new Date();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type: "text/plain;charset=utf-8"}));
+  a.download = `koramex_serial_${d.getFullYear()}${z2(d.getMonth() + 1)}${z2(d.getDate())}_${z2(d.getHours())}${z2(d.getMinutes())}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("#gateHit").addEventListener("click", gateTest);
+$("#gateHit").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gateTest(); } });
+document.querySelectorAll(".spd button").forEach(b => b.addEventListener("click", () => setSpeed(+b.dataset.speed)));
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+$("#popExit").addEventListener("click", () => { const i = popBay; closePop(); if (i >= 0) runExit(i, {user: true}); });
+$("#popClose").addEventListener("click", closePop);
+$("#suggGo").addEventListener("click", () => { if (suggTarget != null) activateHub(suggTarget); });
+btnHelp.addEventListener("click", e => { e.stopPropagation(); toggleHelp(); });
+document.addEventListener("pointerdown", e => {
+  if (!helpPop.hidden && !helpPop.contains(e.target) && e.target !== btnHelp) toggleHelp(false);
+  if (popBay >= 0 && !pop.contains(e.target) && !e.target.closest(".bay")) closePop();
+});
+const modal = $("#techModal");
+$("#btnTech").addEventListener("click", () => { hideTip(); closePop(); toggleHelp(false); if (modal.showModal) modal.showModal(); else modal.setAttribute("open", ""); });
+$("#btnClose").addEventListener("click", () => { if (modal.close) modal.close(); else modal.removeAttribute("open"); });
+modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (modal.open) return;
+  const tg = e.target;
+  if (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const k = e.key;
+  if (k === "Escape") {
+    const had = popBay >= 0 || !helpPop.hidden;
+    closePop(); toggleHelp(false); hideTip();
+    if (had) e.preventDefault();
+    return;
+  }
+  if (k === "?") { e.preventDefault(); toggleHelp(); return; }
+  switch (k.toLowerCase()) {
+    case "e": requestEntry(null, {user: true}); break;
+    case "x": requestExit({user: true}); break;
+    case "1": case "2": case "3": setSpeed(+k); break;
+    case "d": runDemo(); break;
+    case "n": toggleNight(); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+window.addEventListener("resize", () => { hideTip(); positionPop(); });
+window.addEventListener("scroll", () => hideTip(), {passive: true});
+setInterval(() => { refreshTip(); fillPop(); }, 1000);
+
+window.__koramex = {S, HUBS, H, available, requestEntry, requestExit, runExit, bayClick, switchHub, activateHub, reset, setAuto, setSpeed, gateTest,
+  applyLang, runDemo, toggleNight, openPop, layoutPins, map: () => map, mapMode: () => mapMode, pins: () => pinEls.map(b => b._rect)};
+
+/* boot */
+buildScene();
+initMap();
+drawParked();
+applyLang("az");
+applyServo();
+log("SYSTEM", "log.boot", {hk: H().key}, "");
+log("SYSTEM", "log.hub", {hk: H().key, f: available()}, "");
+render();
+setTimeout(() => { if (S.epoch === 0 && !S.gateBusy) requestEntry(null); }, 1000);
+})();
+</script>
+</body>
+</html>
