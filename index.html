@@ -876,8 +876,8 @@ kbd{font:600 12px/1 var(--mono);color:var(--text);background:var(--hover);border
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* map */
-.map-card{flex:60 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
-.map-box{position:relative;flex:1;min-height:150px;background:#F1F5F9;overflow:hidden}
+.map-card{flex:66 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.map-box{position:relative;flex:1;min-height:200px;background:#F1F5F9;overflow:hidden}
 #map{position:absolute;inset:0;z-index:0;background:#F1F5F9}
 #schem{position:absolute;inset:0;z-index:0;width:100%;height:100%;display:block}
 .pins{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -910,7 +910,7 @@ kbd{font:600 12px/1 var(--mono);color:var(--text);background:var(--hover);border
 .s-ok{color:var(--ok)}.s-low{color:var(--route-text)}.s-full{color:var(--occ)}
 
 /* activity log */
-.log-card{flex:40 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.log-card{flex:34 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .log-card .card-h{padding:10px 16px;flex-wrap:wrap}
 .log-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tgl{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer}
@@ -2590,13 +2590,12 @@ function paintSugg() {
 }
 
 /* =========================================================
-   11. MAP — Leaflet tiles (CARTO → OSM) or built-in schematic
+   11. MAP — Leaflet tiles (OSM → Esri) or built-in schematic
    ========================================================= */
 let map = null, mapMode = "init";
 const mapBox = $("#mapBox"), pinsBox = $("#pins"), pinLines = $("#pinLines"), schem = $("#schem");
 const pinEls = [];
 let mapSig = "", SP = null;
-const ATTR_CARTO = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 const ATTR_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 const ATTR_ESRI = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors';
 
@@ -2702,6 +2701,7 @@ function showSchem() {
 function showTiles() {
   if (mapMode === "tiles") return;
   mapMode = "tiles";
+  if (map) { map.invalidateSize(); fitHubs(); }
   $("#map").style.visibility = "";
   schem.setAttribute("hidden", "");
   $("#schemBadge").hidden = true;
@@ -2709,7 +2709,7 @@ function showTiles() {
 }
 function fitHubs() {
   if (!map) return;
-  map.fitBounds(L.latLngBounds(HUBS.map(h => [h.lat, h.lng])), {paddingTopLeft: [70, 70], paddingBottomRight: [70, 40], maxZoom: 15, animate: false});
+  map.fitBounds(L.latLngBounds(HUBS.map(h => [h.lat, h.lng])), {paddingTopLeft: [64, 58], paddingBottomRight: [64, 30], maxZoom: 15, animate: false});
 }
 function initMap() {
   buildPins();
@@ -2720,7 +2720,6 @@ function initMap() {
   fitHubs();
   /* tile providers tried in order; the schematic map covers the gap and steps aside as soon as any real tile arrives */
   const PROVIDERS = [
-    ["https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {maxZoom: 20, subdomains: "abcd", attribution: ATTR_CARTO}],
     ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: ATTR_OSM}],
     ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {maxZoom: 16, attribution: ATTR_ESRI}]
   ];
@@ -2740,6 +2739,10 @@ function initMap() {
   setTimeout(() => { if (!okAny) showSchem(); }, 4000);
   map.on("move zoom viewreset resize zoomend moveend", layoutPins);
   map._fitHubs = fitHubs;
+  const refit = () => { if (!map) return; map.invalidateSize(); fitHubs(); layoutPins(); };
+  window.addEventListener("load", refit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+  setTimeout(refit, 1200);
 }
 let roT;
 if (window.ResizeObserver) new ResizeObserver(() => {
